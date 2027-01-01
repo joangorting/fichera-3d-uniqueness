@@ -1,0 +1,1159 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!45!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\Gam}{\Gamma}
+\newcommand{\Om}{\Omega}
+\newcommand{\Dbc}{\mathrm{D}}
+\newcommand{\Nbc}{\mathrm{N}}
+\newcommand{\Ebc}{\mathrm{E}}
+\newcommand{\sigd}{\sigma_{\mathrm{d}}}
+\newcommand{\sigess}{\sigma_{\mathrm{ess}}}
+\newcommand{\ind}{\operatorname{ind}}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\belowcaptionskip}{4pt}
+
+\title{\textbf{Bound-State Uniqueness, Critical Inverse-Square Stability,\\and Certified Spectral Enclosures for the Three-Dimensional\\Dirichlet Fichera Layer and Cross}}
+
+\author{Anders Houlberg\thanks{Ainders Math Lab, Copenhagen. ORCID: \href{https://orcid.org/0009-0001-5943-3957}{0009-0001-5943-3957}.}}
+
+\date{January 1, 2027}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We settle both three-dimensional cases of the bound-state uniqueness conjecture of Bakharev and Nazarov (2021, Remark~1) for the Dirichlet Laplacian on the canonical three-dimensional Fichera layer $\Lam = \{x \in \R^3 : -1 < \min(x_1,x_2,x_3) < 0\}$ and the three-dimensional Fichera cross $\Gam_3 = \{x \in \R^3 : \min(|x_1|,|x_2|,|x_3|) < 1/2\}$ (equivalently $X = 2\Gam_3$ in width-$2$ normalization). In Part~I, we give a completely elementary, purely analytic proof---requiring no finite-element matrix factorization---based on a single linear trace constraint on the lowest mode of the central square. This yields $\#\sigd(H - V) = 1$ (counted with multiplicity) for every measurable, not necessarily symmetric potential $0 \le V \le W_8 := \frac{1}{4(8+r)^2}$ (where $r$ is the outer radial distance along the three or six arms), excludes nonzero bounded or square-integrable threshold solutions at $\mu = \inf\sigess(H)$ (even under quadratic local mass growth $\int_{|x|<R}|u|^2\dd x = O(R^2)$), establishes sharpness of the Hardy constant $1/4$ together with a weighted reduced-resolvent bound on $g_1^\perp$ and strict coordinate monotonicity of the cross ground state, proves the leading-order supercritical accumulation law $N(\varepsilon) = \frac{m_*}{2\pi}\sqrt{c-1/4}\,|\log\varepsilon| + O(\log|\log\varepsilon|)$ ($m_* = 3$ for the layer, $m_* = 6$ for the cross) for $V = c/(B+r)^2$ with $c > 1/4$, and derives explicit lower bounds on the second eigenvalue and cluster asymptotics on bounded truncations at $r = T$.
+
+In Part~II, we give an independent computer-assisted cross-check and sharp two-sided spectral enclosures in unit-width normalization, without importing any external numerical bounds. Self-certifying the planar thresholds $\lambda_*^{\mathrm{layer}} \in [9.17003220,\, 9.17005250]$ and $\lambda_*^{\mathrm{cross}} \in [6.51005150,\, 6.51005500]$, we independently prove $\#\sigd(-\Delta_\Lam^D) = \#\sigd(-\Delta_{\Gam_3}^D) = 1$ on two distinct truncation geometries ($R=2.0$ and $R=2.5$) via $H^1$-only Crouzeix--Raviart inertia across $S_3$ and $C_2^3 \rtimes S_3$ plus $14$ negative inertia controls ($n_{\mathrm{ambig}} = 0$). Graded $\mathbb{P}_3$/$\mathrm{RT}_3$ zero-$H^2$ Goerisch--Temple witnesses certify $\lambda_1(\Lam) \in [8.91129100,\, 8.91393762]$ with gap $\Delta_{\mathrm{layer}} \in [0.25609458,\, 0.25876150]$, and $\lambda_1(\Gam_3) \in [5.09542660,\, 5.09585860]$ with gap $\Delta_{\mathrm{cross}} \in [1.41419290,\, 1.41462840]$ ($> 1.414$), proving the scale-invariant equal-width binding-gap ratio $5.4652 < \Delta_{\mathrm{cross}}/\Delta_{\mathrm{layer}} < 5.5239$. On the layer core $\Lam_2$, a sorting-based Kuhn reflection estimate further certifies $\lambda_2^{\Nbc}(\Lam_2) > 9.36457$ and stability of $\#\sigd(-\Delta_\Lam^D - V) = 1$ for any measurable potential $0 \le V \le 0.19$ supported on $\Lam_2$. Every scalar analytic inequality, all $37$ canonical inertia and spectral claims, and all four flux enclosures are independently cross-checked by two distinct zero-FMA interval verifiers (pure C++20 \texttt{FE\_UPWARD} vs.\ 169-bit \texttt{flint.arb} + left-looking $LDL^T$), and a standalone pure \texttt{import Init} Lean~4.36.0 library ($6{,}957$ lines, zero Mathlib, axioms $\subseteq\{\texttt{propext}\}$ across every public and private declaration, audited across three independent proof-checking kernels) formally verifies the exact rational arithmetic and conditional algebraic reductions.
+\end{abstract}
+
+\tableofcontents
+
+% =============================================================================
+\section{Introduction, Scaling Dictionary, and Main Results}
+\label{sec:intro}
+% =============================================================================
+
+Geometrically induced discrete bound states below the essential spectrum of the Dirichlet Laplacian in bent and crossed waveguides have been studied intensively since the pioneering works of Schult, Ravenhall, and Wyld \cite{Schult1989} on the planar cross and Exner, \v{S}eba, and \v{S}\v{t}ov\'{\i}\v{c}ek \cite{ExnerSebaStovicek1990} on bent quantum wires. In three dimensions, the two canonical polyhedral cornered-layer geometries are the \emph{Dirichlet Fichera layer} and the \emph{Dirichlet Fichera cross}.
+
+For the unit-width three-dimensional Fichera layer
+\begin{equation}
+\label{eq:layer-domain}
+\Lam := \{x = (x_1, x_2, x_3) \in \R^3 : -1 < \min(x_1, x_2, x_3) < 0\} = (-1, \infty)^3 \setminus [0, \infty)^3,
+\end{equation}
+Dauge, Lafranche, and Ourmi\`eres-Bonafos \cite{Dauge2018} proved that the essential spectrum of the Dirichlet Laplacian $-\Delta_\Lam^D$ is $[\lambda_*^{\mathrm{layer}}, \infty)$, where $\lambda_*^{\mathrm{layer}}$ is the bottom of the spectrum of the unit-width planar L-bend $\Om_\infty := (-1,\infty)^2 \setminus [0,\infty)^2$, proved finiteness of the discrete spectrum $\sigd(-\Delta_\Lam^D) := \sigma(-\Delta_\Lam^D) \cap (-\infty, \lambda_*^{\mathrm{layer}})$, established symmetry reductions for subthreshold eigenfunctions (\cite[Lemmas~3.3 and~5.6]{Dauge2018}), and reported finite-element evidence $\lambda_1(\Lam)/\pi^2 \in [0.9031, 0.9033]$ ($\lambda_1(\Lam) \approx [8.9132, 8.9152]$, outward enclosure $[8.9132, 8.9153]$) while noting in Section~4 of \cite{Dauge2018} that a theoretical proof of existence was not yet available. Subsequently, Bakharev and Nazarov \cite{BakharevNazarov2021} introduced the width-$2$ Fichera layers $\Theta_1^n := \{x \in \R^n : |\min_{1 \le j \le n} x_j| < 1\}$ and width-$2$ Fichera crosses $\Theta_2^n := \{x \in \R^n : \min_{1 \le j \le n} |x_j| < 1\}$ in arbitrary dimension $n \ge 3$, identified $\inf\sigess(-\Delta_{\Theta_i^n}^D)$ with the bottom of the $(n-1)$-dimensional problem (Theorem~1), proved the \emph{existence} of discrete spectrum ($\#\sigd \ge 1$) for both families in every dimension $n \ge 3$ (Theorem~2 and Corollary~1), and formulated the \emph{uniqueness conjecture} (\cite[Remark~1]{BakharevNazarov2021}): that for both $\Theta_1^n$ and $\Theta_2^n$ ($n \ge 3$), the discrete spectrum below the essential-spectrum threshold consists of a single simple eigenvalue ($\#\sigd = 1$). Later studies of three-dimensional polyhedral layers \cite{BakharevMatveenko2024} explicitly noted that uniqueness of the discrete eigenvalue in the canonical three-dimensional Fichera layer remained open; related spectral analyses of chamfered quarter-layers \cite{Chesnel2024} (where uniqueness in the chamfered quarter-layer is likewise unproved) and monotonicity under geometric deformations \cite{BakharevMatveenko2026} (which does not address uniqueness) left both three-dimensional cases of \cite[Remark~1]{BakharevNazarov2021} unresolved.
+
+The present paper settles \textbf{both} three-dimensional cases of Bakharev--Nazarov \cite[Remark~1]{BakharevNazarov2021} by two completely independent methodologies---a purely analytic one-scalar-trace proof in Part~I and a dual-verifier computer-assisted proof with certified two-sided enclosures in Part~II---and establishes sharp critical stability, threshold-state exclusion, supercritical accumulation, bounded-truncation cluster asymptotics, localized core stability, and a formally audited pure Lean~4.36.0 proof bridge.
+
+\subsection{Normalization and Scaling Dictionary}
+\label{subsec:scaling}
+
+Two width conventions appear in the literature: the \emph{unit-width} convention used in \cite{Dauge2018} and in our computer-assisted certification (Part~II), and the \emph{width-$2$} convention used in \cite{BakharevNazarov2021} for both $\Theta_1^3$ and $\Theta_2^3$ and used for the cross in Part~I so that both folded domains share the \emph{same} unit-thickness octant cone
+\begin{equation}
+\label{eq:folded-cone}
+Y_d := \{y \in (0,\infty)^d : \min_{1 \le i \le d} y_i < 1\} \qquad (d = 2, 3).
+\end{equation}
+Specifically, define the unit-width layer $\Lam$ as in \eqref{eq:layer-domain}, the unit-width cross
+\begin{equation}
+\label{eq:cross-unit}
+\Gam_3 := \{x \in \R^3 : \min(|x_1|, |x_2|, |x_3|) < 1/2\},
+\end{equation}
+and the width-$2$ domains $\Theta_1^3 = 2\Lam + (1,1,1)$ and $X := \Theta_2^3 = 2\Gam_3 = \{x \in \R^3 : \min(|x_1|, |x_2|, |x_3|) < 1\}$. Under a spatial dilation $x \mapsto s x$ ($s > 0$), every Dirichlet eigenvalue scales by $s^{-2}$ and every potential $V(x)$ scales by $s^{-2}$; in particular, dilating by $s = 2$ divides every eigenvalue by exactly $4$ and leaves the critical inverse-square Hardy scale $1/[4(B+r)^2]$ invariant under $(B, r) \mapsto (2B, 2r)$. Table~\ref{tab:scaling} records the complete conversion dictionary and certified values across both conventions.
+
+\begin{table}[htbp]
+\centering
+\caption{Normalization and exact $x \mapsto 2x$ ($\lambda \mapsto \lambda/4$) scaling dictionary between unit-width ($\Lam, \Gam_3$) and width-$2$ ($\Theta_1^3, X = \Theta_2^3 = 2\Gam_3$) conventions. All conversions below are exact rational identities formally checked in Lean~4.36.0.}
+\label{tab:scaling}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.1cm}cc}
+\toprule
+Spectral Quantity & Unit-Width ($\Lam$, $\Gam_3$) & Width-$2$ ($\Theta_1^3$, $X = 2\Gam_3$, exact $\frac{1}{4}\times$) \\
+\midrule
+Layer planar threshold $\lambda_*^{\mathrm{layer}}$ & $[9.17003220,\, 9.17005250]$ & $[2.292508050,\, 2.292513125]$ \\
+Layer 3D ground state $\lambda_1(\Lam)$ & $[8.91129100,\, 8.91393762]$ & $[2.227822750,\, 2.228484405]$ \\
+Layer binding gap $\Delta_{\mathrm{layer}}$ & $[0.25609458,\, 0.25876150]$ ($> 0.256$) & $[0.064023645,\, 0.064690375]$ \\
+\midrule
+Cross planar threshold $\lambda_*^{\mathrm{cross}}$ & $[6.51005150,\, 6.51005500]$ & $[1.627512875,\, 1.627513750]$ \\
+Cross 3D ground state $\lambda_1(\Gam_3)$ & $[5.09542660,\, 5.09585860]$ & $[1.273856650,\, 1.273964650]$ \\
+Cross binding gap $\Delta_{\mathrm{cross}}$ & $[1.41419290,\, 1.41462840]$ ($> 1.414$) & $[0.353548225,\, 0.353657100]$ \\
+\midrule
+Equal-width ratio $\Delta_{\mathrm{cross}} / \Delta_{\mathrm{layer}}$ & \multicolumn{2}{c}{$(5.4652,\, 5.5239)$ \quad (scale-invariant across matching widths)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Results}
+\label{subsec:main-results}
+
+For Part~I (Sections~\ref{sec:sym-trials}--\ref{sec:truncations}), work on the physical domains $D := \Lam = \{x \in \R^3 : -1 < \min_i x_i < 0\}$ (layer, width $1$) and $X := 2\Gam_3 = \{x \in \R^3 : \min_i |x_i| < 1\}$ (cross, width $2$). Define folded coordinates $y_i := 1 + x_i$ in $D$ and $y_i := |x_i|$ in $X$, set the outer radial variable
+\begin{equation}
+\label{eq:r-def}
+r(x) := (\max_{1 \le i \le 3} y_i - 1)_+,
+\end{equation}
+and write $H := -\Delta^D$ on the physical domain and $\mu := \inf\sigess(H)$, separately for $D$ and $X$. Thus $\mu = \lambda_*^{\mathrm{layer}}$ on $D$ and $\mu = \frac{1}{4}\lambda_*^{\mathrm{cross}}$ on $X$.
+
+\begin{theorem}[Purely Analytic Uniqueness, Critical Inverse-Square Stability, and Absence of Threshold States]
+\label{thm:analytic-main}
+On either physical domain ($D = \Lam$ of width $1$, or $X = 2\Gam_3$ of width $2$), set $B = 8$ and $W_B(x) := \frac{1}{4(B + r(x))^2}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item For every measurable potential $0 \le V \le W_8$ (not assumed to satisfy any symmetry), the self-adjoint Dirichlet operator $H - V$ has \textbf{exactly one} discrete eigenvalue strictly below $\mu = \inf\sigess(H - V)$, counted with multiplicity. In particular, setting $V = 0$ settles both three-dimensional cases of Bakharev--Nazarov \cite[Remark~1]{BakharevNazarov2021} purely analytically, without any finite-element matrix factorization.
+\item For every measurable $0 \le V \le W_8$, there is \textbf{no} nonzero weak Dirichlet solution of $(H - V - \mu)u = 0$ with local form regularity up to the boundary satisfying $\int_{|x|<R}|u|^2\dd x = O(R^2)$ as $R \to \infty$; in particular, there is neither a nonzero bounded threshold solution nor an $L^2$ threshold eigenfunction.
+\item For $V = c/(B + r)^2$ with any $c > 1/4$ and $B > 0$, $H - V$ has infinitely many discrete eigenvalues strictly below $\mu$. Thus the critical inverse-square constant $1/4$ is sharp.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Weighted Reduced-Resolvent Bound and Strict Cross Monotonicity]
+\label{thm:resolvent-mono}
+Let $g_1$ be the positive normalized ground state of the unperturbed operator $H$ ($V=0$), let $d_* := \mu - \lambda_1 > 0$, and let $P_\perp$ denote the orthogonal projection onto $g_1^\perp \subset L^2$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item For every $u$ in the form domain $H_0^1$ with $u \perp g_1$,
+\begin{equation}
+\label{eq:weighted-excited}
+Q_H(u) - \mu \|u\|^2 \ge \int U |u|^2 \dd x, \qquad U(x) := \frac{1}{4(8 + r(x))^2 + d_*^{-1}},
+\end{equation}
+where $Q_H(u) = \int |\nabla u|^2\dd x$, and the leading coefficient $1/4$ of $U$ at infinity cannot be increased. Equivalently, for every $\lambda < \mu$,
+\begin{equation}
+\label{eq:reduced-resolvent}
+\big\|U^{1/2} P_\perp (H|_{P_\perp L^2} - \lambda)^{-1} P_\perp U^{1/2}\big\| \le 1.
+\end{equation}
+\item On the three-dimensional Fichera cross $X$, the ground state $g_1$ is even in each coordinate and strictly decreasing along positive coordinate rays: $\partial_j g_1(x) < 0$ whenever $x_j > 0$ ($j = 1, 2, 3$). In particular, the origin $x = 0$ is the unique global maximum of $g_1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Supercritical Leading-Order Accumulation Law]
+\label{thm:accumulation}
+For fixed $c > 1/4$ and fixed $B > 0$, let $N(\varepsilon)$ count with multiplicity the eigenvalues of $H - c/(B+r)^2$ strictly below $\mu - \varepsilon$. As $\varepsilon \downarrow 0$, $N(\varepsilon)$ obeys the leading-order accumulation law
+\begin{equation}
+\label{eq:accum-law}
+N(\varepsilon) = \frac{m_*}{2\pi}\sqrt{c - \tfrac{1}{4}}\,|\log\varepsilon| + O(\log|\log\varepsilon|),
+\qquad m_* = \begin{cases} 3 & \text{(layer } D\text{)}, \\ 6 & \text{(cross } X\text{)}. \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Second Level and Cluster Asymptotics on Bounded Truncations]
+\label{thm:truncation}
+Truncate the physical domain $D$ or $X$ at $r = T > 0$, keeping the original physical walls Dirichlet and imposing either Neumann ($\Ebc = \Nbc$) or Dirichlet ($\Ebc = \Dbc$) boundary conditions at the artificial cuts $r = T$, and let $\lambda_k^{\Ebc}(T)$ denote the ordered eigenvalues counted with multiplicity.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item For either end condition $\Ebc \in \{\Nbc, \Dbc\}$ and every $T \ge 6$,
+\begin{equation}
+\label{eq:trunc-lam2}
+\lambda_2^{\Ebc}(T) \ge \mu + \frac{1}{8(8+T)^2}.
+\end{equation}
+In the layer $D$, the factor $1/8$ improves to $1/4$ and $T \ge 3$ suffices.
+\item For each fixed $j \ge 1$ and $1 \le i \le m_*$, put $k = 1 + (j-1)m_* + i$. Then as $T \to \infty$,
+\begin{equation}
+\label{eq:trunc-cluster}
+\lambda_k^{\Ebc}(T) = \mu + \frac{\omega_{j,\Ebc}^2}{T^2} + O_j\!\left(\frac{\log^2 T}{T^3}\right),
+\qquad \omega_{j,\Nbc} = (j - \tfrac{1}{2})\pi, \quad \omega_{j,\Dbc} = j\pi.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Part~II (Sections~\ref{sec:2d-cert}--\ref{sec:verify-lean}) works uniformly in the unit-width convention ($\Lam$ and $\Gam_3$), imports zero external numerical bounds, and delivers an independent computer-assisted proof of uniqueness together with sharp certified enclosures and localized core stability.
+
+\begin{theorem}[Independent Self-Certified Planar Thresholds and Dual-Geometry 3D Uniqueness]
+\label{thm:cap-uniqueness}
+Without invoking the analytic one-trace lemma of Part~I or importing external numerical bounds:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item The unit-width planar L-bend $\Om_\infty = (-1,\infty)^2 \setminus [0,\infty)^2$ and unit-width planar cross $\Gam_2 = \{x \in \R^2 : \min(|x_1|,|x_2|) < 1/2\}$ satisfy $\lambda_2(-\Delta_{\Om_\infty}^D) \ge \pi^2$, $\lambda_2(-\Delta_{\Gam_2}^D) \ge \pi^2$, and
+\begin{equation}
+\label{eq:planar-enclosures}
+\lambda_*^{\mathrm{layer}} \in [9.17003220,\, 9.17005250], \qquad
+\lambda_*^{\mathrm{cross}} \in [6.51005150,\, 6.51005500].
+\end{equation}
+\item Via exact disjoint arm partitions, two-term exponential Riccati supersolutions, strip volume conversion, explicit $S_3$ (layer) and $C_2^3 \rtimes S_3$ (cross) representation reductions, and $H^1$-only 3D Kuhn Crouzeix--Raviart inertia on two distinct truncation geometries ($R = 2.0$ and $R = 2.5$), together with $14$ negative inertia controls ($n_{\mathrm{ambig}} = 0$ throughout), both $-\Delta_\Lam^D$ and $-\Delta_{\Gam_3}^D$ satisfy $\#\sigd(-\Delta_\Lam^D) = \#\sigd(-\Delta_{\Gam_3}^D) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Certified Ground-State Enclosures and Binding-Gap Ratio]
+\label{thm:cap-enclosures}
+In unit-width normalization, graded $\mathbb{P}_3$/$\mathrm{RT}_3$ zero-$H^2$ Goerisch--Temple witnesses certify
+\begin{equation}
+\label{eq:3d-enclosures}
+\lambda_1(\Lam) \in [8.91129100,\, 8.91393762], \qquad
+\lambda_1(\Gam_3) \in [5.09542660,\, 5.09585860],
+\end{equation}
+with binding energies $\Delta_{\mathrm{layer}} := \lambda_*^{\mathrm{layer}} - \lambda_1(\Lam) \in [0.25609458,\, 0.25876150] > 0.256$ and $\Delta_{\mathrm{cross}} := \lambda_*^{\mathrm{cross}} - \lambda_1(\Gam_3) \in [1.41419290,\, 1.41462840] > 1.414$, and scale-invariant equal-width binding-gap ratio
+\begin{equation}
+\label{eq:gap-ratio}
+5.4652 < \frac{\Delta_{\mathrm{cross}}}{\Delta_{\mathrm{layer}}} < 5.5239.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Localized Core Stability on the Fichera Layer]
+\label{thm:core-stability}
+On the unweighted bounded layer core $\Lam_2 := (-1, 2)^3 \setminus [0, 2)^3$ with physical Dirichlet walls and Neumann artificial cuts at $\max_i x_i = 2$, the second eigenvalue satisfies $\lambda_2^{\Nbc}(\Lam_2) > 9.36457$. Moreover, for any measurable (not necessarily symmetric) potential $0 \le V \le 0.19$ supported in $\Lam_2$, the perturbed operator $-\Delta_\Lam^D - V$ satisfies $\#\sigd(-\Delta_\Lam^D - V) = 1$.
+\end{theorem}
+
+Notice the striking complementarity between Theorems~\ref{thm:analytic-main}(i) and~\ref{thm:core-stability}: on the unbounded domain, $W_8(x) = \frac{1}{4(8+r)^2}$ achieves the sharp global inverse-square decay constant $1/4$ at infinity (with central plateau value $W_8|_{r=0} = 1/256 \approx 0.00391$), whereas inside the bounded core $\Lam_2$, Theorem~\ref{thm:core-stability} allows an arbitrary local attractive perturbation of amplitude $0.19$---nearly fifty times larger than $W_8|_{r=0}$---without nucleating a second bound state.
+
+\begin{remark}[Scope Boundary]
+This paper settles both three-dimensional cases of Bakharev--Nazarov \cite[Remark~1]{BakharevNazarov2021} (the 3D Fichera layer $\Lam$ and the 3D Fichera cross $\Gam_3$), establishes sharp 3D critical inverse-square stability, threshold-state exclusion, supercritical accumulation, bounded-truncation cluster asymptotics, localized core stability, and certified ground-state enclosures, and provides a 3-kernel Lean~4.36.0 algebraic bridge. This paper makes no claim regarding embedded eigenvalues above threshold $\mu$, complex resonance-free strips or pole-free analytic continuations, or dimensions $n \ge 4$ (which lie outside the scope of this work).
+\end{remark}
+
+% =============================================================================
+\part*{Part I: Purely Analytic One-Scalar-Trace Proof and Sharp Spectral Properties}
+\addcontentsline{toc}{part}{Part I: Purely Analytic One-Scalar-Trace Proof and Sharp Spectral Properties}
+% =============================================================================
+
+% =============================================================================
+\section{Symmetry Before Truncation and Explicit Planar Trials}
+\label{sec:sym-trials}
+% =============================================================================
+
+Throughout Part~I (Sections~\ref{sec:sym-trials}--\ref{sec:truncations}), work on $D = \Lam$ (width $1$, $y_i = 1 + x_i$) and $X = 2\Gam_3$ (width $2$, $y_i = |x_i|$), with $r = (\max_i y_i - 1)_+$, $H = -\Delta^D$, and $\mu = \inf\sigess(H)$. By \cite[Theorem~1, Theorem~2, and Corollary~1]{BakharevNazarov2021}, $\mu$ equals the ground-state eigenvalue of the corresponding planar domain and $\#\sigd(H) \ge 1$; bounded decaying potentials $0 \le V \le W_B$ preserve the essential spectrum by local compactness, and form ordering $H - W_B \le H - V \le H$ reduces the lower count $\#\sigd(H - V) \ge 1$ to $V = 0$ and the upper count $\#\sigd(H - V) \le 1$ to the symmetric majorant $V = W_B$. Thus it suffices to bound the Morse index of $H - W_B - \mu$ from above by $1$. The short unperturbed proof ($V = 0$) is obtained simply by setting $B = \infty$ and omitting all $1/(B+t)$ terms.
+
+\subsection{Symmetry Reductions Before Truncation}
+\label{subsec:sym-pre}
+
+For the symmetry reductions in the unperturbed domains, see Dauge, Lafranche, and Ourmi\`eres-Bonafos \cite[Lemmas~3.3 and~5.6]{Dauge2018}. Because $W_B$ depends only on $r = (\max_i y_i - 1)_+$, it is invariant under every coordinate permutation and (on $X$) every coordinate reflection $x_j \mapsto -x_j$. The spectral subspace of $H - W_B$ strictly below $\mu$ is therefore invariant under each of these reflections, and every nonzero vector in it yields a strictly negative shifted quadratic form $Q_{H - W_B - \mu}(u) < 0$. Whenever an odd reflection sector has nonnegative shifted form, decomposing into even and odd parts shows that every vector in the spectral subspace below $\mu$ must be even.
+
+\paragraph{Elimination of coordinate-odd sectors on the cross $X$.}
+Consider a function on $X$ that is odd in one coordinate, say $x_j$. By symmetry it restricts to the half-space $z = x_j > 0$ with zero trace on $z = 0$. For $0 < z < 1$, the remaining two coordinates are unrestricted in $\R^2$; for $z > 1$, they range over the full width-$2$ planar cross, where the transverse Dirichlet energy is at least $\mu$. Put $p := \pi/2$ and $W_0 := 1/(4B^2)$. On the interval $z \in (0, 1)$ with $u(0) = 0$, the one-dimensional Dirichlet--Neumann Friedrichs inequality $\int_0^1 |u'|^2\dd z \ge p^2 \int_0^1 |u|^2\dd z$ retains a fraction
+\[
+1 - \frac{\mu + W_0}{p^2}
+\]
+of the normal derivative energy $\int_0^1 |\partial_z u|^2\dd z$ after paying $(\mu + W_0)\int_0^1 |u|^2\dd z$. On $z \in (1, \infty)$, we have $r \ge z - 1$, so $W_B \le \frac{1}{4(B + z - 1)^2}$. Setting $\beta(t) := \frac{1}{2(B + t)}$ ($t = z - 1 \ge 0$), the identity $\beta' + \beta^2 = -\frac{1}{4(B+t)^2}$ yields the Hardy square
+\[
+\int_1^\infty \left(|\partial_z u|^2 - W_B |u|^2\right)\dd z
+\ge \int_1^\infty |\partial_z u - \beta(z-1) u|^2\dd z - \frac{1}{2B}|u(1)|^2.
+\]
+Because $u(0) = 0$, Cauchy--Schwarz gives $|u(1)|^2 = \big|\int_0^1 \partial_z u\dd z\big|^2 \le \int_0^1 |\partial_z u|^2\dd z$. Hence the coordinate-odd sector is strictly nonnegative provided
+\begin{equation}
+\label{eq:cross-odd-margin}
+1 - \frac{\mu + W_0}{p^2} - \frac{1}{2B} > 0.
+\end{equation}
+For $B = 8$ and the planar cross upper bound $\mu < E_{\mathrm{tr}} = (\pi/2)^2 - (43/50)^2 \approx 1.72780$ proved in Subsection~\ref{subsec:planar-trials}, the left-hand side of \eqref{eq:cross-odd-margin} exceeds $0.23566 > 0$ (independently certified by Verifier~A, Verifier~B, and Lean~4.36.0). This excludes every coordinate-odd sector on $X$.
+
+\paragraph{Folded domain and elimination of transposition-odd sectors.}
+Folding by coordinates maps both the layer $D$ and the coordinate-even sector of the cross $X$ onto the common unit-thickness folded cone $Y_3 = \{y \in (0,\infty)^3 : \min_i y_i < 1\}$ from \eqref{eq:folded-cone}. On the three coordinate faces $y_i = 0$, the layer carries condition $\Dbc$ (Dirichlet) while the coordinate-even cross carries condition $\Nbc$ (Neumann); all remaining physical walls carry Dirichlet conditions. In two dimensions, folding onto $Y_2$ preserves the planar ground state $\mu$ by positivity and simplicity of the planar ground state.
+
+Now let $u$ on $Y_3$ be odd under a transposition swapping $y_i$ and $y_j$, and restrict to the half-domain $y_j > y_i$. Fix $y_j > 0$, keeping the remaining two variables $(y_i, y_k)$ free on the slice. Because $u = 0$ on $y_i = y_j$, extending $u(\cdot, y_j, \cdot)$ by zero for $y_i > y_j$ produces a function in the form domain of the folded planar guide $Y_2$ in the two variables $(y_i, y_k)$: indeed, since $y_i < y_j$ on the support, $\min(y_i, y_j, y_k) = \min(y_i, y_k) < 1$. Therefore the transverse energy in $(y_i, y_k)$ pays at least $\mu$ times the mass. Along the remaining longitudinal ray $y_j \in (y_i, \infty)$ with zero trace at $y_j = y_i$, the one-dimensional Dirichlet Hardy inequality pays $\frac{1}{4(y_j - y_i)^2}$. Since $y_i > 0$ and $y_j \le 1 + r$, we have $0 < y_j - y_i < 1 + r < B + r$ (as $B = 8 > 1$), whence $\frac{1}{4(y_j - y_i)^2} > \frac{1}{4(B+r)^2} = W_B$. Thus every transposition-odd sector is strictly nonnegative, and only the completely $S_3$-symmetric sector on $Y_3$ can contribute to the negative spectral subspace of $H - W_B - \mu$.
+
+\subsection{Explicit Planar Trials}
+\label{subsec:planar-trials}
+
+Let $S := (0, 1)^2 \subset Y_2$. On $(0, 1)$, impose the designated boundary condition ($\Dbc$ for the layer, $\Nbc$ for the folded cross) at $y = 0$ and Dirichlet condition at $y = 1$. Write $(p_i, \phi_i)_{i \ge 1}$ for the resulting 1D frequencies and orthonormal eigenfunctions:
+\[
+(i\pi,\; \sqrt{2}\sin(i\pi y)) \quad (\Dbc), \qquad
+\big((i - \tfrac{1}{2})\pi,\; \sqrt{2}\cos((i - \tfrac{1}{2})\pi y)\big) \quad (\Nbc).
+\]
+Put $p := p_1$, fix a decay parameter $g \in (0, p)$, and set the planar trial energy
+\begin{equation}
+\label{eq:Etr-def}
+E_{\mathrm{tr}} := p^2 - g^2, \qquad
+\gamma_i := \sqrt{p_i^2 - E_{\mathrm{tr}}} \quad (\text{so } \gamma_1 = g), \qquad
+d_i := \phi_i'(1).
+\end{equation}
+Define $h_i(y) := \sinh(\gamma_i y)/\sinh\gamma_i$ for $\Dbc$ and $h_i(y) := \cosh(\gamma_i y)/\cosh\gamma_i$ for $\Nbc$, so that $h_i'' = \gamma_i^2 h_i$, $h_i(1) = 1$, and $h_i$ satisfies the designated condition at $y = 0$. Given finitely many real coefficients $b = (b_1, \dots, b_M)$, define a symmetric continuous trial function $v \in H^1(Y_2)$ on the central square $S$ by
+\[
+v(x, y) := \sum_{i=1}^M b_i \big[h_i(x)\phi_i(y) + \phi_i(x) h_i(y)\big],
+\]
+and extend $v$ into each of the two outer strips by $\sum_{i=1}^M b_i e^{-\gamma_i s}\phi_i(z)$, where $s \ge 0$ is the longitudinal distance from $S$ and $z \in (0, 1)$ is the transverse coordinate. Traces match continuously across the interfaces $x = 1$ and $y = 1$. On $S$, each summand satisfies $(-\Delta - E_{\mathrm{tr}})[h_i(x)\phi_i(y)] = (p_i^2 - \gamma_i^2 - E_{\mathrm{tr}})h_i(x)\phi_i(y) = 0$; on each outer strip, $(-\Delta - E_{\mathrm{tr}})[e^{-\gamma_i s}\phi_i(z)] = 0$. Integrating by parts on $S$ and on the two strips, and using $\int_0^1 \phi_j(y) h_i(y)\dd y = -d_j/(p_j^2 + \gamma_i^2)$ (obtained by integrating $\phi_j'' h_i - \phi_j h_i''$ over $(0,1)$), half the shifted planar trial energy $\mathcal{E}_{\mathrm{tr}} := \frac{1}{2}\int_{Y_2}(|\nabla v|^2 - E_{\mathrm{tr}}|v|^2)\dd x\dd y$ evaluates in closed form to
+\begin{equation}
+\label{eq:planar-half-energy}
+\mathcal{E}_{\mathrm{tr}} = \sum_{i=1}^M b_i^2 \big(\gamma_i + h_i'(1)\big) - \sum_{i,j=1}^M \frac{b_i b_j d_i d_j}{p_i^2 + p_j^2 - E_{\mathrm{tr}}}.
+\end{equation}
+Whenever $\mathcal{E}_{\mathrm{tr}} < 0$, the min--max principle immediately gives $\mu < E_{\mathrm{tr}}$. Table~\ref{tab:planar-trials} lists the three explicit analytic trials used in Part~I:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Row 1 (Layer unperturbed / $B = 50$):} $M = 2$, $g = 31/40$, $b = (1, -1/10)$, $a = 13/20$, giving $E_{\mathrm{tr}} \approx 9.26898$ and $\mathcal{E}_{\mathrm{tr}} \approx -0.01605 < -0.016$.
+\item \textbf{Row 2 (Cross critical $B = 8$):} $M = 1$, $g = 43/50$, $b = (1)$, $a = 2/5$, giving $E_{\mathrm{tr}} \approx 1.72780$ and $\mathcal{E}_{\mathrm{tr}} \approx -0.07998 < -0.079$.
+\item \textbf{Row 3 (Layer critical $B = 8$):} $M = 8$, $g = 33/40$, $a = 33/50$, and $1000\,b = (1000, -110, 50, -29, 20, -14, 11, -8)$, giving $E_{\mathrm{tr}} \approx 9.18898$ and $\mathcal{E}_{\mathrm{tr}} \approx -0.00268 < -0.002$. In checking Row~3 rationally, note that $h_i'(1) = \gamma_i \coth\gamma_i = \gamma_i + \frac{2\gamma_i}{e^{2\gamma_i}-1}$, and for $i \ge 2$ we have $\gamma_i \ge \gamma_2 > 5.4$, where $2s/(e^{2s}-1)$ is strictly decreasing and already below $0.001$ at $s = 5.4$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit planar trial parameters and certified upper bounds on half the shifted energy $\mathcal{E}_{\mathrm{tr}}$ in \eqref{eq:planar-half-energy}, proving $\mu < E_{\mathrm{tr}} = p^2 - g^2$ purely analytically.}
+\label{tab:planar-trials}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccccc}
+\toprule
+Condition & $g$ & Coefficient vector $b$ & $E_{\mathrm{tr}}$ (approx.) & $\mathcal{E}_{\mathrm{tr}} <$ & Cut $a$ \\
+\midrule
+$\Dbc$ (layer, $B=50$) & $31/40$ & $(1, -1/10)$ & $9.26898$ & $-0.016$ & $13/20$ \\
+$\Nbc$ (cross, $B=8$) & $43/50$ & $(1)$ & $1.72780$ & $-0.079$ & $2/5$ \\
+$\Dbc$ (layer, $B=8$) & $33/40$ & $10^{-3}(1000,{-}110,50,{-}29,20,{-}14,11,{-}8)$ & $9.18898$ & $-0.002$ & $33/50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We note in passing that the planar bound-state count below $p^2$ also follows in two lines by imposing Neumann cuts around the central square $S$: the two semi-infinite strips are nonnegative at $p^2$, while $S$ (with $\Dbc$ or $\Nbc$ on $x=0, y=0$ and free on $x=1, y=1$) has second eigenvalue $5\pi^2/2 > \pi^2$ ($\Dbc$) and $\pi^2 > \pi^2/4$ ($\Nbc$). Hence the second min--max level of the unbounded planar problem equals $p^2$.
+
+% =============================================================================
+\section{One Linear Trace Constraint: Cube and Near Cone}
+\label{sec:near-cone}
+% =============================================================================
+
+On the central square $S = (0, 1)^2$ with the designated condition ($\Dbc$ or $\Nbc$) at $y_1 = 0, y_2 = 0$ and free (Neumann) conditions on the sides $y_1 = 1, y_2 = 1$, let $\Phi$ be the normalized ground state, $\nu$ its eigenvalue, and $\nu'$ its second eigenvalue:
+\[
+(\nu, \nu') = \begin{cases} (\pi^2/2,\; 5\pi^2/2) & (\Dbc, \text{ layer}), \\ (0,\; \pi^2) & (\Nbc, \text{ folded cross}). \end{cases}
+\]
+With $E_{\mathrm{tr}} = p^2 - g^2 > \mu$ from Section~\ref{sec:sym-trials}, set
+\begin{equation}
+\label{eq:near-params}
+C := E_{\mathrm{tr}} - \nu, \qquad \delta := \nu' - E_{\mathrm{tr}}, \qquad m := \frac{1}{20}, \qquad k := \sqrt{C + m}.
+\end{equation}
+Partition the folded domain $Y_3$ up to null sets into the unit cube $K := (0,1)^3$ and three disjoint outer cones
+\[
+\mathcal{C}_j := \{y \in Y_3 : y_j > 1,\ y_j > y_i \text{ for } i \ne j\} \qquad (j = 1, 2, 3).
+\]
+Writing $y_j = 1 + t$ ($t > 0$) in $\mathcal{C}_j$, each transverse section at fixed $t$ consists of the square $S = (0,1)^2$ together with two finite strips $(0, t)_s \times (0, 1)_z$. Decompose $u$ on the central square $S \times \{1+t\}$ orthogonally along $\Phi$:
+\begin{equation}
+\label{eq:square-decomp}
+u(\cdot, 1+t) = f_j(t)\Phi + h_j(t), \qquad h_j(t) \perp_{L^2(S)} \Phi.
+\end{equation}
+On $S_3$-symmetric functions $u$, the three scalar functions $f_1, f_2, f_3$ coincide identically. Fix the cut parameter $a > 0$ from Table~\ref{tab:planar-trials} and impose the \textbf{single continuous linear trace constraint}
+\begin{equation}
+\label{eq:one-constraint}
+\boxed{F_0(u) := f_1(a) = 0}
+\end{equation}
+(extended to the full physical form domain by applying $f_1(a)$ to the $S_3$- and parity-symmetrized projection of $u$).
+
+\paragraph{Density on $\ker F_0$.}
+All form estimates below are first verified on smooth compactly supported physical tests in $\ker F_0$ (symmetrized and folded onto $Y_3$) and then extended to the entire codimension-one kernel $\ker F_0$ in the form domain as follows: fix once and for all a single smooth compactly supported physical test function $\chi_0$ with $F_0(\chi_0) \ne 0$. Given any $u \in \ker F_0$ in the form domain, choose smooth compactly supported physical tests $u_n \to u$ in $H^1$, and set
+\[
+\tilde{u}_n := u_n - \frac{F_0(u_n)}{F_0(\chi_0)}\,\chi_0.
+\]
+Then $\tilde{u}_n$ is smooth and compactly supported, satisfies $F_0(\tilde{u}_n) = 0$, and by continuity of the trace functional $F_0$ on $H^1$ we have $F_0(u_n) \to F_0(u) = 0$, so $\tilde{u}_n \to u$ in $H^1$. Once we prove $Q_{H - W_B - \mu}(\tilde{u}) \ge 0$ for all such $\tilde{u} \in \ker F_0$, continuity of the form gives nonnegativity on all of $\ker F_0$, which rules out any two-dimensional negative subspace (see Lemma~\ref{lem:lean-two-plane} in Section~\ref{sec:verify-lean}) and therefore forces $\ind(H - W_B - \mu) \le 1$.
+
+\paragraph{Cube contribution (averaged over the three axes).}
+On the unit cube $K = (0,1)^3$, expand $u$ in the two coordinates transverse to $y_j$ using the eigenbasis of $S$. Every mode strictly above $\Phi$ has transverse energy at least $\nu' > E_{\mathrm{tr}} + m$, so shifting by $E_{\mathrm{tr}} + m$ leaves nonnegative energy on all higher modes. On the lowest transverse mode $v_j(y_j) := \langle u(\cdot, y_j), \Phi\rangle_{L^2(S)}$, the longitudinal form shifted by $E_{\mathrm{tr}} + m$ is $\int_0^1 (|v_j'|^2 - k^2 |v_j|^2)\dd y_j$ with boundary condition $\Dbc$ or $\Nbc$ at $0$ and prescribed terminal value $v_j(1) = f_j(0)$. Because $k < p$, the one-dimensional minimization with $v_j(1) = f_j(0)$ fixed has unique minimizer proportional to $\sin(k y_j)$ ($\Dbc$) or $\cos(k y_j)$ ($\Nbc$) and minimum value $D_0 |f_j(0)|^2$, where
+\[
+D_0 := k\cot k \quad (\Dbc), \qquad D_0 := -k\tan k \quad (\Nbc).
+\]
+Averaging this lower bound over $j = 1, 2, 3$ (avoiding triple-counting the cube) yields
+\begin{equation}
+\label{eq:cube-bound}
+\int_K \big(|\nabla u|^2 - \mu|u|^2\big)\dd y
+\ge m\|u\|_{L^2(K)}^2 + \frac{D_0}{3}\sum_{j=1}^3 |f_j(0)|^2.
+\end{equation}
+
+\paragraph{Near cone ($0 < t < a$).}
+In each cone $\mathcal{C}_j$, restrict to the near region $0 < t < a$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item On the central square column $S \times (0, a)$, the lowest mode $f_j(t)$ satisfies $f_j(a) = 0$ by \eqref{eq:one-constraint}. Since $k a < \pi/2$, minimizing $\int_0^a (|f_j'|^2 - k^2|f_j|^2)\dd t$ with $f_j(0)$ fixed and $f_j(a) = 0$ yields at least $A |f_j(0)|^2$ where $A := k\cot(k a)$, leaving
+\[
+\int_0^a \big(|f_j'|^2 - C |f_j|^2\big)\dd t \ge m\int_0^a |f_j|^2\dd t + A|f_j(0)|^2.
+\]
+Combined with \eqref{eq:cube-bound}, the trace coefficient at $t = 0$ is $A + D_0/3$, which is strictly positive in all rows of Table~\ref{tab:one-trace}.
+\item The orthogonal component $h_j(t) \perp \Phi$ on $S \times (0, a)$ retains $\int_0^a (\|h_j'(t)\|_{L^2(S)}^2 + \delta\|h_j(t)\|_{L^2(S)}^2)\dd t$.
+\item Each of the two near triangular prisms $P_a := \{0 < s < t < a,\ 0 < z < 1\}$ retains
+\[
+\int_{P_a} \big(|\partial_s u|^2 + |\partial_t u|^2 + g^2 |u|^2\big)\dd s\dd t\dd z,
+\]
+because transverse 1D Poincar\'e in $z \in (0, 1)$ gives $\int_0^1 |\partial_z u|^2\dd z \ge p^2\int_0^1 |u|^2\dd z$ and $p^2 - \mu > p^2 - E_{\mathrm{tr}} = g^2$.
+\end{itemize}
+
+\paragraph{Trace payment at $t = a$ for the critical weight.}
+Set $W_0 := 1/(4B^2)$ and $b_0 := 1/[2(B + a)]$. To absorb both the near-region potential mass $W_B \le W_0$ and the boundary trace term $b_0 \int_{t=a} |u|^2$ arising from the far-cone Hardy square in Section~\ref{sec:far-cone} (note $f_j(a) = 0$, so the $\Phi$-component vanishes at $t = a$), we use two elementary trace inequalities:
+\begin{align}
+\|h_j(a)\|_{L^2(S)}^2 &\le \left(\frac{1}{a} + 1\right)\int_0^a \|h_j(t)\|_{L^2(S)}^2\dd t + \int_0^a \|h_j'(t)\|_{L^2(S)}^2\dd t, \label{eq:trace-h}\\
+\int_{\substack{t=a\\0<s<a,0<z<1}} |u|^2\dd s\dd z &\le \left(\frac{2}{a} + \sqrt{2}\right)\int_{P_a} |u|^2 + \sqrt{2}\int_{P_a}\big(|\partial_s u|^2 + |\partial_t u|^2\big). \label{eq:trace-prism}
+\end{align}
+Indeed, \eqref{eq:trace-h} follows by integrating $\frac{\mathrm{d}}{\mathrm{d}t}(t\|h_j(t)\|^2) = \|h_j\|^2 + 2t\,\mathrm{Re}\langle h_j, h_j'\rangle \le (1 + a)\|h_j\|^2 + a\|h_j'\|^2$ over $(0, a)$ and dividing by $a$. Inequality \eqref{eq:trace-prism} follows by applying the 2D divergence theorem in the triangle $0 < s < t < a$ to the vector field $F(s, t) := (s, t)|u|^2$: since $(s, t)$ is tangent to both sides $s = 0$ and $s = t$ and has outward normal component $a$ on $t = a$,
+\begin{align*}
+a\int_{t=a}|u|^2\dd s
+&= \int_{0<s<t<a} \Big(2|u|^2 + 2\,\mathrm{Re}\,\bar{u}\,(s\partial_s u + t\partial_t u)\Big)\dd s\dd t \\
+&\le (2 + \sqrt{2}\,a)\int_{0<s<t<a} |u|^2 + \sqrt{2}\,a\int_{0<s<t<a} \big(|\partial_s u|^2 + |\partial_t u|^2\big),
+\end{align*}
+using $\sqrt{s^2 + t^2} \le \sqrt{2}\,a$ and Young's inequality; dividing by $a$ and integrating in $z \in (0, 1)$ proves \eqref{eq:trace-prism}. Consequently, the near-cone and cube estimates completely absorb $W_0$ times the near mass plus $b_0$ times the entire section trace at $t = a$ whenever
+\begin{equation}
+\label{eq:near-ineqs}
+W_0 < m, \qquad W_0 + b_0\left(\frac{1}{a} + 1\right) < \delta, \qquad
+W_0 + b_0\left(\frac{2}{a} + \sqrt{2}\right) < g^2, \qquad \sqrt{2}\,b_0 < 1, \qquad A + \frac{D_0}{3} > 0.
+\end{equation}
+
+% =============================================================================
+\section{Far Cone, Exact Transverse Comparison, and Half-Line Estimate}
+\label{sec:far-cone}
+% =============================================================================
+
+Set $\beta(t) := \frac{1}{2(B + t)}$ for $t \ge a$. In the far region $t > a$ of $\mathcal{C}_j$, fix a transverse point $(s, z)$ or $(y_1, y_2) \in S$: the longitudinal ray in $t$ starts at $t_0 = a$ on $S$ and at $t_0 = \max(a, s)$ on each strip. On every such ray, the identity $\beta' + \beta^2 = -W_B(t)$ yields
+\begin{equation}
+\label{eq:hardy-ray}
+\int_{t_0}^\infty \big(|u_t|^2 - W_B(t)|u|^2\big)\dd t
+= \int_{t_0}^\infty |u_t - \beta(t) u|^2\dd t - \beta(t_0)|u(t_0)|^2.
+\end{equation}
+The boundary terms at $t_0 = a$ ($-\beta(a)|u|^2 = -b_0 |u|^2$) have already been paid in full by the near estimates \eqref{eq:near-ineqs}. The remaining boundary terms along the diagonal interface $s = t$ ($t > a$) contribute by Fubini one term $-\beta(t)|u(t, z, t)|^2\dd z\dd t$ at the outer end $s = t$ of each of the two transverse strips of length $t$, with projected measure $\dd z\dd t$.
+
+\paragraph{Exact transverse comparison at the true $\mu$.}
+Fix $t \ge a$, expand each strip $(0, t)_s \times (0, 1)_z$ in the orthonormal basis $\phi_i(z)$, and set $\kappa_i := \sqrt{p_i^2 - \mu} > \sqrt{p_i^2 - E_{\mathrm{tr}}} \ge g$. For a single mode $c(s)$ with entrance value $c(0)$ at $s = 0$, the exact minimum of the strip form with the diagonal boundary charge $-\beta(t)|c(t)|^2$ is
+\begin{equation}
+\label{eq:strip-robin-min}
+\min_{c(0)\text{ fixed}}\left\{\int_0^t \big(|c'(s)|^2 + \kappa_i^2 |c(s)|^2\big)\dd s - \beta(t)|c(t)|^2\right\}
+= \kappa_i\,\frac{\tanh(\kappa_i t) - \beta(t)/\kappa_i}{1 - (\beta(t)/\kappa_i)\tanh(\kappa_i t)}\,|c(0)|^2.
+\end{equation}
+Indeed, the unique minimizer is proportional to $\cosh(\kappa_i(t - s)) - (\beta(t)/\kappa_i)\sinh(\kappa_i(t - s))$, and the zero-entrance remainder is nonnegative by completing the square with constant $\kappa_i > \beta(t)$:
+\[
+\int_0^t \big(|w'|^2 + \kappa_i^2 |w|^2\big)\dd s - \beta(t)|w(t)|^2
+= \int_0^t |w' - \kappa_i w|^2\dd s + (\kappa_i - \beta(t))|w(t)|^2 \ge 0 \qquad (w(0) = 0).
+\]
+Set $\rho := b_0/g$. Since $\kappa_i \ge g$ and $\beta(t) \le b_0$ for $t \ge a$, the identity $\frac{\tanh(\kappa_i t) - \beta(t)/\kappa_i}{1 - (\beta(t)/\kappa_i)\tanh(\kappa_i t)} = \tanh\big(\kappa_i t - \operatorname{artanh}(\beta(t)/\kappa_i)\big)$ shows that provided $\rho < \tanh(ga)$, the fraction in \eqref{eq:strip-robin-min} is bounded below uniformly in $i$ by
+\[
+\tau(t) := \frac{\tanh(gt) - \rho}{1 - \rho\tanh(gt)} \in [0, 1].
+\]
+Let $F := \sum_{\text{both strips}} \sum_{i=1}^\infty \kappa_i |c_i(0)|^2$ be the infinite-strip Dirichlet-to-Neumann form at the true $\mu$, and let $q_S := \|\nabla_\perp u\|_{L^2(S)}^2 - \mu\|u\|_{L^2(S)}^2$. Appending exponentially decaying modes $c_i(0) e^{-\kappa_i s}\phi_i(z)$ onto the two strips extends $u|_S$ to $H^1(Y_2)$ with shifted planar energy $q_S + F \ge 0$ at the \emph{true} threshold $\mu$ (and finiteness of the finite-strip energy guarantees $F < \infty$). Therefore the full transverse form at slice $t$ (including the diagonal charges at $s = t$) satisfies
+\begin{equation}
+\label{eq:far-transverse-loss}
+q_S + \tau(t) F
+= \tau(t)(q_S + F) + (1 - \tau(t)) q_S
+\ge (1 - \tau(t)) q_S
+\ge -2C\,\frac{1 + \rho}{1 - \rho}\,e^{-2gt}|f_j(t)|^2,
+\end{equation}
+using $q_S \ge -C|f_j(t)|^2 + \delta\|h_j(t)\|_{L^2(S)}^2 \ge -C|f_j(t)|^2$ and the exact identity
+\[
+1 - \tau(t) = \frac{(1 + \rho)(1 - \tanh(gt))}{1 - \rho\tanh(gt)}
+= \frac{2(1+\rho)e^{-2gt}}{(1-\rho) + (1+\rho)e^{-2gt}}
+\le 2\,\frac{1+\rho}{1-\rho}\,e^{-2gt}.
+\]
+Crucially, only the single scalar mode $f_j(t)$ incurs any negative loss, and no spectral expansion of the infinite planar ground state is ever needed.
+
+\paragraph{The half-line Hilbert--Schmidt estimate.}
+On $S \times (a, \infty)$, retain the longitudinal Hardy square projected onto $\Phi$, namely $\int_a^\infty |v(t)|^2\dd t$ where $v(t) := f_j'(t) - \beta(t) f_j(t)$. Since $f_j(a) = 0$ by \eqref{eq:one-constraint} and $\beta(t) \le b_0$ for $t \ge a$, solving the first-order ODE gives
+\[
+|f_j(a + x)|
+= \left|\int_0^x \exp\!\left(\int_{a+s}^{a+x}\beta(\xi)\dd\xi\right) v(a+s)\dd s\right|
+\le e^{b_0 x}\int_0^x |v(a + s)|\dd s \qquad (x \ge 0).
+\]
+For any $\ell > 0$ and $w \in L^2(0,\infty)$, Fubini's theorem gives
+\[
+\int_0^\infty e^{-2\ell x}\left(\int_0^x |w(s)|\dd s\right)^2\dd x
+= \int_0^\infty\!\!\int_0^\infty K_\ell(s, t)|w(s)||w(t)|\dd s\dd t,
+\qquad K_\ell(s, t) := \frac{e^{-2\ell\max(s, t)}}{2\ell}.
+\]
+Direct integration gives $\|K_\ell\|_{\mathrm{HS}}^2 = 2\int_0^\infty \int_0^t \frac{e^{-4\ell t}}{4\ell^2}\dd s\dd t = \frac{1}{2\ell^2}\int_0^\infty t e^{-4\ell t}\dd t = \frac{1}{32\ell^4}$, so Cauchy--Schwarz yields
+\begin{equation}
+\label{eq:volterra-hs}
+\int_0^\infty e^{-2\ell x}\left(\int_0^x |w(s)|\dd s\right)^2\dd x \le \frac{\|w\|_{L^2(0,\infty)}^2}{4\sqrt{2}\,\ell^2}.
+\end{equation}
+Setting $\ell := g - b_0 = g(1 - \rho) > 0$ and $w(s) := v(a + s)$, substituting \eqref{eq:volterra-hs} into the integral of \eqref{eq:far-transverse-loss} over $t = a + x \in (a, \infty)$ bounds the total negative far-cone loss by $J\|v\|_{L^2(a,\infty)}^2$, where
+\begin{equation}
+\label{eq:H0-J}
+H_0 := \frac{C\,e^{-2ga}}{2\sqrt{2}\,g^2}, \qquad
+J := H_0\,\frac{1 + \rho}{(1 - \rho)^3}.
+\end{equation}
+Consequently, whenever \eqref{eq:near-ineqs} holds, $\rho < \tanh(ga)$, and $J < 1$, the shifted form $Q_{H - W_B - \mu}$ is nonnegative on $\ker F_0$.
+
+\begin{table}[htbp]
+\centering
+\caption{Conservative one-sided certified bounds for the one-scalar-trace proof. Rows~2 and~3 establish the common critical potential $B = 8$ on both the cross and the layer purely analytically; Row~1 suffices for the unperturbed layer ($V=0$) or $B=50$; Row~4 is a comparison using our self-certified layer bound $\mu \le 9.17005250 < \pi^2 - 0.836^2$ from Theorem~\ref{thm:cap-uniqueness}. Every row is independently verified in C++20 \texttt{FE\_UPWARD}, 169-bit \texttt{flint.arb}, and pure Lean~4.36.0.}
+\label{tab:one-trace}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{cccccccc}
+\toprule
+Case & $g$ & $a$ & $B$ & $A + D_0/3 >$ & $H_0 <$ & $J <$ & $g^2 - W_0 - b_0(2/a + \sqrt{2}) >$ \\
+\midrule
+$\Dbc$ (Row 1, unp.\ / $B=50$) & $0.775$ & $0.65$ & $50$ & $0.043$ & $0.932$ & $0.981$ & $0.55$ \\
+$\Nbc$ (Row 2, cross $B=8$) & $0.860$ & $0.40$ & $8$ & $0.421$ & $0.416$ & $0.551$ & $0.35$ \\
+$\Dbc$ (Row 3, layer $B=8$) & $0.825$ & $0.66$ & $8$ & $0.042$ & $0.744$ & $0.990$ & $0.41$ \\
+$\Dbc$ (Row 4, cert.\ $\mu$, $B=8$) & $0.836$ & $0.65$ & $8$ & $0.097$ & $0.723$ & $0.959$ & $0.43$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:one-trace} summarizes the certified bounds. In all four rows, $W_0 < 0.004 < m = 0.05$, $b_0 < 0.060$ (so $\sqrt{2}\,b_0 < 0.085 < 1$), $\delta > 8$, $k < p$, $ka < \pi/2$, and $\rho < \tanh(ga)$. All scalar inequalities involve only a fixed finite set of elementary constants and are independently verified by: (i)~Verifier~A in pure C++20 \texttt{FE\_UPWARD} interval arithmetic (outward-rounded diagnostics \texttt{layer\_unp\_J\_hi} $\le 0.98040560$, \texttt{cross\_crit\_J\_hi} $\le 0.55039170$, \texttt{layer\_crit\_J\_hi} $\le 0.98928596$, \texttt{layer\_cert\_J\_hi} $\le 0.95804137$, \texttt{cross\_odd\_lo} $\ge 0.23566544$); (ii)~Verifier~B in 169-bit \texttt{flint.arb}; and (iii)~exact kernel-decidable rational arithmetic in Lean~4.36.0 (\texttt{Fichera/OneTrace.lean}) using Machin's formula for $\pi$, 12/13-term alternating Horner Taylor polynomials for $\sin$/$\cos$, and 8th- or 16th-power scaling $e^{-x} = (e^{-x/m})^{m}$ ($m \in \{8, 16\}$) with degree-5/6 alternating Taylor polynomials (\texttt{expNegTaylor5}/\texttt{expNegTaylor6}). At $B = \infty$ ($V = 0$), the proof simplifies to checking $H_0 < 1$ and $A + D_0/3 > 0$, with no trace charges at $t = a$ or $s = t$. This completes the proof of Theorem~\ref{thm:analytic-main}(i).
+
+% =============================================================================
+\section{Threshold Exclusion, Sharpness, Resolvent Bound, and Monotonicity}
+\label{sec:consequences}
+% =============================================================================
+
+All strict inequalities in the two critical rows (Rows~2 and~3) of Table~\ref{tab:one-trace} and in \eqref{eq:cross-odd-margin} hold with strictly positive margins at $B = 8$ (while Row~1 holds at $B = 50$ and Row~4 at $B = 8$). By continuity, they continue to hold for a slightly smaller $B' \in (1, 8)$. Thus, even at the endpoint potential $V = W_8$, the quadratic form $Q_{H - V - \mu}$ dominates the strictly positive weight $\int (W_{B'} - V)|u|^2\dd x$ on the same codimension-one subspace $\ker F_0$, where $W_{B'}(x) - V(x) \ge W_{B'}(x) - W_8(x) > 0$ everywhere.
+
+\subsection{Absence of Bounded or Square-Integrable Threshold Solutions}
+
+\begin{proof}[Proof of Theorem~\ref{thm:analytic-main}(ii)]
+Write $Q := Q_{H - V - \mu}$ for the shifted quadratic form. Because $H - V - \mu$ has real coefficients, taking real and imaginary parts reduces the statement to real-valued weak Dirichlet solutions $u$ with local form regularity up to the boundary satisfying $\int_{|x|<R}|u|^2\dd x = O(R^2)$ as $R \to \infty$ (this growth bound holds for every bounded $u$ by the quadratic slab volume growth $|\{x \in D\text{ or }X : |x|<R\}| = O(R^2)$, as well as for every $u \in L^2$).
+
+Choose a real compactly supported test function $\psi \in C_c^\infty$ with $Q(\psi) < 0$ (which exists since $\inf\sigma(H - V) < \mu$). For large $R$, define a radial logarithmic cutoff $\chi_R(x)$ equal to $1$ for $|x| \le R$, linear in $\log|x|$ on $R \le |x| \le R^2$ (so $|\nabla\chi_R(x)| = \frac{1}{|x|\log R}$ on $R < |x| < R^2$), and $0$ for $|x| \ge R^2$. Testing the weak equation $(H - V - \mu)u = 0$ with $\chi_R^2 u$ gives the IMS identity
+\[
+Q(\chi_R u) = \int |\nabla\chi_R|^2 |u|^2\dd x
+= \frac{1}{(\log R)^2}\int_{R < |x| < R^2} \frac{|u|^2}{|x|^2}\dd x.
+\]
+Splitting the annulus $R < |x| < R^2$ into $O(\log R)$ dyadic shells $2^k R < |x| \le 2^{k+1} R$, on each shell the growth hypothesis gives $\int_{2^k R < |x| \le 2^{k+1}R} |x|^{-2}|u|^2\dd x = O(1)$, whence $Q(\chi_R u) = O(1/\log R) \to 0$ as $R \to \infty$. Moreover, once $R$ exceeds the radius of $\operatorname{supp}\psi$, $\chi_R \equiv 1$ on $\operatorname{supp}\psi$, so the weak equation gives $Q(\chi_R u, \psi) = Q(u, \psi) = 0$.
+
+Since $Q(\psi) < 0$ while $Q \ge 0$ on $\ker F_0$, we must have $F_0(\psi) \ne 0$. Hence for each $R$ we may choose a scalar $z_R \in \R$ such that $F_0(\chi_R u + z_R \psi) = 0$. Applying the strict $B' < 8$ lower bound on $\ker F_0$ and using $Q(\chi_R u, \psi) = 0$ yields
+\[
+0 \le \int (W_{B'} - V)|\chi_R u + z_R \psi|^2\dd x
+\le Q(\chi_R u + z_R \psi)
+= Q(\chi_R u) + |z_R|^2 Q(\psi).
+\]
+Because $Q(\psi) < 0$ and $Q(\chi_R u) = O(1/\log R) \to 0$, this forces $z_R \to 0$, and then $\int (W_{B'} - V)|\chi_R u + z_R\psi|^2\dd x \to 0$. Restricting to any fixed ball $|x| < R_0$, on which $W_{B'}(x) - V(x) \ge W_{B'}(x) - W_8(x) \ge \min_{0 \le r \le R_0}\big(\frac{1}{4(B'+r)^2} - \frac{1}{4(8+r)^2}\big) > 0$, yields $u = 0$ a.e.
+\end{proof}
+
+Compare the cylindrical waveguide-junction setting of Pankrashkin \cite{Pankrashkin2017}; here the logarithmic cutoff absorbs the quadratic three-dimensional slab volume growth. As noted in the Scope Boundary, this argument does not construct a pole-free complex neighborhood or exclude embedded eigenvalues above $\mu$.
+
+\subsection{Sharpness of the Critical Constant \texorpdfstring{$1/4$}{1/4}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:analytic-main}(iii)]
+Fix $c > 1/4$, $B > 0$, and any $c' \in (1/4, c)$. Along the positive $y_3$-ray $y_3 = 1 + t$ ($t > 0$; for $X$, restrict to $x_3 = 1 + t > 1$), the full physical transverse section is the unbounded planar guide. Let $\psi_\perp$ be the normalized planar ground state with energy $\mu$, and consider product tests $u(x_\perp, t) = \psi_\perp(x_\perp) f(t)$ with compactly supported $f \in H_0^1(T_0, \infty)$ (in the quadratic-form domain). Then $Q_{H - \mu}(u) = \int |f'(t)|^2\dd t$. On the subset of the transverse section where both transverse folded coordinates are at most $1 + t$, we have $r = t$ and $V = c/(B+t)^2$. Since the planar mass $\int_{\max(y_1, y_2) \le 1+t} |\psi_\perp|^2\dd x_\perp \to 1$ as $t \to \infty$, choosing $T_0$ sufficiently large ensures that the effective potential on $(T_0, \infty)$ is at least $c'/(B+t)^2$. Making the standard Liouville substitution $f(t) = \sqrt{B + t}\,w(\log(B + t))$ transforms the 1D shifted form into
+\[
+\int \left(|f'(t)|^2 - \frac{c'}{(B+t)^2}|f(t)|^2\right)\dd t
+= \int \left(|w'(\xi)|^2 - \left(c' - \tfrac{1}{4}\right)|w(\xi)|^2\right)\dd\xi.
+\]
+Choosing $w$ to be a Dirichlet sine on an interval of length strictly exceeding $\pi/\sqrt{c' - 1/4}$ (extended by zero) gives strictly negative shifted form. Infinitely many disjoint translated intervals yield an infinite-dimensional subspace on which $H - c/(B+r)^2 - \mu$ is strictly negative, proving $\#\sigd(H - c/(B+r)^2) = \infty$.
+\end{proof}
+
+\subsection{Weighted Reduced-Resolvent Bound and Strict Cross Monotonicity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:resolvent-mono}]
+(i)~Let $u \in H_0^1$ satisfy $u \perp g_1$. Since $Q_H(g_1) - \mu\|g_1\|^2 = -d_* < 0$, we have $F_0(g_1) \ne 0$, so there exists $z \in \mathbb{C}$ with $F_0(u + z g_1) = 0$. Using $Q_H(u, g_1) = \lambda_1\langle u, g_1\rangle = 0$ and the codimension-one bound $Q_H(u + z g_1) - \mu\|u + z g_1\|^2 \ge \int W_8 |u + z g_1|^2\dd x$, we obtain
+\begin{align*}
+Q_H(u) - \mu\|u\|^2
+&= \big(Q_H(u + z g_1) - \mu\|u + z g_1\|^2\big) + d_* |z|^2 \\
+&\ge \int \big(W_8 |u + z g_1|^2 + d_* |z g_1|^2\big)\dd x.
+\end{align*}
+For every $a, b > 0$ and $u, w \in \mathbb{C}$, pointwise completion of the square yields $a|u + w|^2 + b|w|^2 \ge \frac{ab}{a + b}|u|^2 = (a^{-1} + b^{-1})^{-1}|u|^2$ (checked for real scalars in Lean~4 as \texttt{weighted\_hardy\_completion}, applied separately to real and imaginary parts). Applying this pointwise with $a = W_8(x)$, $b = d_*$, and $w = z g_1(x)$ gives \eqref{eq:weighted-excited}. For $\lambda < \mu$, applying \eqref{eq:weighted-excited} to $u = (H|_{P_\perp L^2} - \lambda)^{-1/2}\psi$ for arbitrary $\psi \in P_\perp L^2$ yields $\|U^{1/2}(H|_{P_\perp L^2} - \lambda)^{-1/2}\psi\|^2 \le \|\psi\|^2$, hence $\|U^{1/2}(H|_{P_\perp L^2} - \lambda)^{-1/2}\| \le 1$; multiplying by its adjoint gives the operator-norm bound \eqref{eq:reduced-resolvent} on all of $L^2$. Finally, the leading coefficient $1/4$ in $U$ cannot be increased because two disjoint tests from the sharpness proof admit a nontrivial linear combination orthogonal to $g_1$.
+
+(ii)~On $X = 2\Gam_3$, the ground state $g_1 > 0$ is simple and therefore even in every coordinate. Fix $j \in \{1, 2, 3\}$ and $h > 0$, and consider the cap $\Sigma_h := X \cap \{x_j > h\}$ and the reflection $\mathcal{R}_h(x)$ across the hyperplane $\{x_j = h\}$. For every $x \in \Sigma_h$, $|\mathcal{R}_h(x)_j| = |2h - x_j| < x_j = |x_j|$, so $\min_k |\mathcal{R}_h(x)_k| \le \min_k |x_k| < 1$ and hence $\mathcal{R}_h(\Sigma_h) \subset X$. Set $v(x) := g_1(\mathcal{R}_h(x)) - g_1(x)$ on $\Sigma_h$. Then $(-\Delta - \lambda_1)v = 0$ in $\Sigma_h$, $v = 0$ on $X \cap \{x_j = h\}$, and on $\partial X \cap \{x_j > h\}$ we have $g_1 = 0$ while $g_1 \circ \mathcal{R}_h \ge 0$, so $v \ge 0$ on $\partial\Sigma_h$. Consequently the negative part $v_- := \max(-v, 0)$ belongs to $H_0^1(\Sigma_h)$. Extending $v_-$ by zero to $X \cap \{x_j > 0\}$ and reflecting oddly across $\{x_j = 0\}$ places it in the $x_j$-odd sector of $H_0^1(X)$, whose quadratic form satisfies $Q_H \ge \mu\|\cdot\|^2$ by Subsection~\ref{subsec:sym-pre} (doubling both the Dirichlet energy and the squared $L^2$ norm, hence $\int_{\Sigma_h}|\nabla v_-|^2\dd x \ge \mu\|v_-\|_{L^2(\Sigma_h)}^2$). Testing $(-\Delta - \lambda_1)v = 0$ with $v_-$ yields $(\mu - \lambda_1)\|v_-\|_{L^2(\Sigma_h)}^2 \le 0$, forcing $v_- \equiv 0$, i.e.\ $v \ge 0$ on $\Sigma_h$.
+
+Moreover, $\Sigma_h$ is connected (every transverse slice $x_j = t > h$ contains the connected planar cross), and $v$ is not identically zero: choose a boundary point $x \in \partial X$ with $x_j = \max(1 + \varepsilon, 2h)$ for any $0 < \varepsilon < \min(1, 2h)$ (so $x_j > \max(1, h)$ and $|2h - x_j| < 1$), one other coordinate $|x_k| = 1$, and the third coordinate $|x_\ell| > 1$; then $\mathcal{R}_h(x)$ lies in the interior of $X$ (since $|\mathcal{R}_h(x)_j| < 1$), so $v > 0$ on a relatively open boundary patch. By the strong minimum principle, $v > 0$ everywhere in $\Sigma_h$, and the Hopf boundary-point lemma at every interior point of $X \cap \{x_j = h\}$ yields $0 < \partial_j v = -2\partial_j g_1$, proving $\partial_j g_1(x) < 0$ for all $x_j > 0$. By coordinate evenness, $x = 0$ is the unique global maximum of $g_1$.
+\end{proof}
+
+% =============================================================================
+\section{Supercritical Leading-Order Accumulation Law}
+\label{sec:accumulation}
+% =============================================================================
+
+We now prove Theorem~\ref{thm:accumulation} on the physical domains $D$ and $X$ (without parity reduction), establishing the leading-order accumulation law \eqref{eq:accum-law} with $O(\log|\log\varepsilon|)$ remainder. There are $m_*$ disjoint outer cones ($m_* = 3$ in $D$, $m_* = 6$ in $X$), indexed by the largest folded coordinate $y_j = 1 + t$ ($t > 0$) and, on $X$, the sign of $x_j$. At $r = t > 0$, each cone's transverse section is the physical planar guide truncated at arm length $t$, with first strip frequency $p = \pi$ (layer) or $p = \pi/2$ (cross).
+
+\paragraph{Exponentially sharp truncated-planar comparison.}
+For the planar guide truncated at arm length $T \ge 1$ with either free ($\Nbc$) or Dirichlet ($\Dbc$) ends, we claim that the first eigenvalue differs from $\mu$ by at most $C_1 e^{-b T}$ for fixed constants $C_1, b > 0$, and the second eigenvalue is at least $p^2$. The bound on the second eigenvalue follows immediately by imposing Neumann cuts around the central square as in Section~\ref{sec:sym-trials}. For the first eigenvalue with free ends, the strip comparison of Section~\ref{sec:far-cone} with $\beta = 0$ on the two (or four) arms gives $\lambda_1^{\Nbc,\mathrm{2D}}(T) \ge \mu - 2\mu e^{-2\sqrt{p^2-\mu}\,T}$ (using $q_S \ge -\mu\|u\|_{L^2(S)}^2$ on the physical central square), while $\lambda_1^{\Nbc,\mathrm{2D}}(T) \le \mu$ follows by Neumann bracketing at the arm cuts at distance $T$ (detaching the semi-infinite outer strips, each of which has transverse Dirichlet bottom $p^2 > \mu$). For Dirichlet ends, cutting off the normalized planar ground state $\psi_\perp$ linearly over the last unit $[T-1, T]$ of each arm adds shifted energy equal to the mass on the outer unit (by the eigenfunction equation), which is $O(e^{-2\sqrt{p^2-\mu}\,T})$ by the exponentially decaying strip expansion in the modes $\phi_i(z)$ (growing exponentials being excluded by $L^2$ integrability); domain inclusion gives $\lambda_1^{\Dbc,\mathrm{2D}}(T) \ge \mu$.
+
+\paragraph{Product-block bracketing.}
+For any longitudinal interval $T < t < T'$ in one cone:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item For an \emph{upper} count, impose Neumann cuts along the longitudinal endpoints $t = T, T'$ and freely detach the wings extending beyond transverse arm length $T$. Each detached wing has an intact transverse Dirichlet interval of width $1$ (layer) or $2$ (cross), hence transverse energy at least $p^2$ even with free diagonal cuts; once $c/(B+T)^2 < p^2 - \mu$, the wings and all higher transverse modes of the inner product block contribute zero to the negative index.
+\item For a \emph{lower} count, restrict by zero extension to the exact product of the $T$-truncated planar guide (with Dirichlet arm ends) and $(T, T')$ (with Dirichlet longitudinal ends).
+\end{itemize}
+In both cases, only the lowest transverse mode survives for large $T$, reducing the cone block to the 1D shifted Schr\"odinger operator $-\frac{\mathrm{d}^2}{\mathrm{d}t^2} - \frac{c}{(B+t)^2} + \varepsilon + e_T$ on $(T, T')$ with $|e_T| \le C_1 e^{-b T}$. A fixed compact core contributes $O(1)$ to the upper count, and on the infinite tail $t > T'$ we likewise cut freely at transverse arm length $T'$. On any finite block $(T, T')$, passing between Dirichlet and Neumann longitudinal ends alters the negative index by at most $2$ (codimension $2$). With Dirichlet ends and constant coefficient $c_0 > 1/4$ in $-c_0/(B+t)^2$, the Liouville form congruence $f(t) = \sqrt{B+t}\,w(\log(B+t))$ maps the negative index identically to that of $-w'' - (c_0 - 1/4)w$ on an interval of length $\log((B+T')/(B+T))$ with Dirichlet ends, which equals
+\[
+\frac{1}{\pi}\sqrt{c_0 - \tfrac{1}{4}}\,\log\!\left(\frac{B+T'}{B+T}\right) + O(1)
+\]
+by counting Dirichlet sines.
+
+\paragraph{Choice of scales.}
+Set $L_0 := |\log\varepsilon|$ and $T_0 := A L_0$ with $A > 0$ fixed large enough that $C_1 e^{-b T_0} \le \varepsilon/2$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Upper bound:} Between a fixed large radius $R_0$ and $T_0$, cover $(R_0, T_0)$ by $O(\log L_0)$ dyadic product blocks $(T, T')$ with $T' \le 2T$ (shortening the last block). Each dyadic block contributes $O(1)$ because $(B + 2T)^2 C_1 e^{-b T}$ is uniformly bounded. On $(T_0, T_+)$ with $T_+ := 2\sqrt{c/\varepsilon}$, use a single product block and drop the nonnegative potential $\varepsilon + e_{T_0} \ge \varepsilon/2 > 0$, giving $\frac{1}{\pi}\sqrt{c - 1/4}\log((B+T_+)/(B+T_0)) + O(1)$ per cone. Beyond $T_+$, we have $c/(B+T_+)^2 \le \varepsilon/4$ and $|e_{T_+}| \le \varepsilon/2$, so the infinite remainder is nonnegative.
+\item \emph{Lower bound:} Use one Dirichlet product block per cone on $(T_0, T_-)$ with $T_- := \varepsilon^{-1/2}/L_0$. On this block, setting $d := (\varepsilon + e_{T_0})(B + T_-)^2 \ge 0$ gives $d \le \frac{3}{2}\varepsilon(B + \varepsilon^{-1/2}/L_0)^2 = O(L_0^{-2})$ and $-\frac{c}{(B+t)^2} + \varepsilon + e_{T_0} \le -\frac{c_0}{(B+t)^2}$ with $c_0 := c - d > 1/4$ for small $\varepsilon$; thus the Dirichlet negative subspace of $-\frac{\mathrm{d}^2}{\mathrm{d}t^2} - \frac{c_0}{(B+t)^2}$ is strictly negative for the actual block form, giving the required lower count.
+\end{itemize}
+Since $\log((B+T_\pm)/(B+T_0)) = \frac{1}{2}L_0 + O(\log L_0)$ and $\sqrt{c_0 - 1/4} = \sqrt{c - 1/4} - O(L_0^{-2})$, summing over all $m_*$ cones yields the leading-order law \eqref{eq:accum-law} with $O(\log|\log\varepsilon|)$ remainder. \qed
+
+% =============================================================================
+\section{Second Level and Cluster Asymptotics on Bounded Truncations}
+\label{sec:truncations}
+% =============================================================================
+
+We now prove Theorem~\ref{thm:truncation} for the physical domains $D$ and $X$ truncated at $r = T > 0$ with end condition $\Ebc \in \{\Nbc, \Dbc\}$.
+
+\paragraph{Finite-truncation coercivity (Theorem~\ref{thm:truncation}(i)).}
+By form restriction, it suffices to prove \eqref{eq:trunc-lam2} for Neumann ends ($\Ebc = \Nbc$). On the fully symmetric sector in $\ker F_0$, repeat the proof of Sections~\ref{sec:near-cone}--\ref{sec:far-cone} up to $t = T$: on every longitudinal ray ending at $T$, integrating \eqref{eq:hardy-ray} over $(t_0, T)$ yields an extra \emph{nonnegative} terminal term $+\beta(T)|u(T)|^2 \ge 0$, and the Volterra estimate \eqref{eq:volterra-hs} applies directly by extending $v$ by zero for $t > T$. Hence on the symmetric sector in $\ker F_0$, the form $Q_{H - \mu}$ retains at least $\int W_8 |u|^2 \ge \frac{1}{4(8+T)^2}\|u\|^2$.
+
+For a transposition-odd mode on $y_j > y_i$ in the truncated folded domain $Y_3 \cap \{r < T\}$, fixing $y_j$ and extending by zero across $y_i = y_j$ maps into the \emph{truncated} planar guide of arm length $T$ with free ends, whose lowest eigenvalue is at least $\mu - 2\mu e^{-2gT}$ by the free-strip comparison of Section~\ref{sec:accumulation}. Along $y_j \in (y_i, 1+T)$ with Dirichlet trace at $y_i$ and free end at $1+T$, the 1D mixed-BC Friedrichs inequality pays at least $\frac{\pi^2}{4(1+T)^2}$ times the mass. Since $\mu < 9.19$ and $2g \ge 1.65$ in both cases (Row~3 of Table~\ref{tab:one-trace} for the layer; Row~2 for the cross has $\mu < 1.728$ and $2g = 1.72$), for every $T \ge 3$,
+\[
+2 \cdot 9.19\,(1 + T)^2 e^{-1.65 T} < \frac{\pi^2}{4} - \frac{1}{4}
+\]
+(at $T = 3$: $2.0831 < 2.2174$, and the left side is strictly decreasing for $T \ge 3$; certified in Verifier~A, Verifier~B, and Lean~4 \texttt{sec7\_layer\_truncation\_coercivity}). Thus every transposition-odd mode retains at least $\frac{1}{4(1+T)^2} > \frac{1}{4(8+T)^2}$ times the mass for all $T \ge 3$, completing the layer bound in \eqref{eq:trunc-lam2}.
+
+For a coordinate-odd mode on the truncated cross $X \cap \{r < T\}$, the transverse section at $z = x_j \in (1, 1+T)$ has the same free-end planar error $-2\mu e^{-2gT} \ge -2\cdot 1.728\,e^{-1.72 T}$. Repeating the $(0, 1)$ plus Hardy-square argument of Subsection~\ref{subsec:sym-pre} up to $1+T$ retains at least $\frac{1}{4(8+T)^2} - 2\cdot 1.728\,e^{-1.72 T}$. At $T = 6$,
+\[
+2 \cdot 1.728\,e^{-1.72 \cdot 6} < \frac{1}{8(8+6)^2}
+\]
+($1.1394 \times 10^{-4} < 6.3775 \times 10^{-4}$, and $(8+T)^2 e^{-1.72 T}$ is strictly decreasing for $T \ge 6$; certified in Verifier~A, Verifier~B, and Lean~4 \texttt{sec7\_cross\_truncation\_coercivity}). Thus every sector satisfies $Q_{H-\mu}(u) \ge \frac{1}{8(8+T)^2}\|u\|^2$ on $\ker F_0$ for $T \ge 6$, proving \eqref{eq:trunc-lam2}.
+
+\paragraph{Effective boundary condition and cluster asymptotics (Theorem~\ref{thm:truncation}(ii)).}
+For large $T$, introduce an intermediate cutoff radius $R_T := A\log T$ with $A > 0$ fixed large enough that the truncated-planar errors at arm length $R_T$ are $O(T^{-4})$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Lower bound:} On the inner core $r < R_T$ with $F_0(u) = 0$, write $q_{\mathrm{in}}(u) := \int_{r<R_T}(|\nabla u|^2 - \mu|u|^2)\dd x$. Part~(i) gives $q_{\mathrm{in}}(u) \ge c_0 R_T^{-2}\|u\|_{L^2(r<R_T)}^2$ with $c_0 > 0$ independent of $T$. By the 1D trace inequality on unit-length inward normal intervals at each of the $m_*$ ends $r = R_T$ (which lie inside $r < R_T$ for $R_T > 1$ and overlap at most $m_*$ times), $\|u\|_{L^2(r=R_T)}^2 \le C(\|u\|_{L^2(r<R_T)}^2 + \|\nabla u\|_{L^2(r<R_T)}^2)$. Combining these two bounds shows that for any $0 < \eta = O_j(T^{-2})$ and $T$ large,
+\[
+q_{\mathrm{in}}(u) - \eta\|u\|_{L^2(r<R_T)}^2 \ge h_{R_T}\|u\|_{L^2(r=R_T)}^2, \qquad h_{R_T} := c_2 R_T^{-2}
+\]
+for a fixed sufficiently small $c_2 > 0$. In each of the $m_*$ outer cones $R_T < t < T$, freely detach the wings beyond transverse arm length $R_T$ (paying at least $p^2 > \mu + \eta$). On the remaining product block, higher transverse modes are positive, while the lowest transverse mode $f(t)$ carries the Robin boundary penalty $h_{R_T}|f(R_T)|^2$ at $t = R_T$ and end condition $\Ebc$ at $t = T$. Extending $f$ linearly from $f(R_T)$ down to $0$ at $R_T - h_{R_T}^{-1}$ adds kinetic energy exactly equal to $h_{R_T}|f(R_T)|^2$ without decreasing the $L^2$ norm (adding $|f(R_T)|^2/(3h_{R_T}) \ge 0$), so the $j$-th min--max level of the penalized longitudinal form is at least
+\[
+\frac{\omega_{j,\Ebc}^2}{(T - R_T + h_{R_T}^{-1})^2}
+= \frac{\omega_{j,\Ebc}^2}{T^2} - O_j\!\left(\frac{\log^2 T}{T^3}\right),
+\]
+since $h_{R_T}^{-1} = c_2^{-1} A^2 \log^2 T$. Imposing $F_0(u) = 0$ plus orthogonality to the first $j - 1$ penalized longitudinal eigenmodes in each of the $m_*$ cones yields a subspace of codimension at most $1 + (j-1)m_*$ on which the shifted form at $\mu + \omega_{j,\Ebc}^2/(T - R_T + h_{R_T}^{-1})^2 - C_j T^{-4}$ is nonnegative, proving the lower bound in \eqref{eq:trunc-cluster} for all $k \ge 2 + (j-1)m_*$.
+\item \emph{Upper bound:} Take one fixed compactly supported test function in $r < R_T$ with shifted energy strictly below $0$, together with $j m_*$ product functions obtained by tensoring the Dirichlet-truncated planar ground state at arm length $R_T$ with the first $j$ longitudinal eigenmodes on $(R_T, T)$ (Dirichlet at $R_T$, $\Ebc$ at $T$) in each of the $m_*$ cones (disjointly supported across distinct cones and the core, and mutually orthogonal in both $L^2$ and $H^1$ across the $j$ longitudinal modes within each cone). These $1 + j m_*$ mutually orthogonal tests have Rayleigh quotients bounded above by $\mu + \omega_{j,\Ebc}^2/(T - R_T)^2 + O(T^{-4})$, matching \eqref{eq:trunc-cluster}. \qed
+\end{itemize}
+
+% =============================================================================
+\part*{Part II: Independent Computer-Assisted Verification, Certified Enclosures, Core Stability, and Pure Lean~4.36.0 3-Kernel Bridge}
+\addcontentsline{toc}{part}{Part II: Independent Computer-Assisted Verification, Certified Enclosures, Core Stability, and Pure Lean 4.36.0 3-Kernel Bridge}
+% =============================================================================
+
+Throughout Part~II (Sections~\ref{sec:2d-cert}--\ref{sec:verify-lean}), we work uniformly in \textbf{unit-width normalization}: the 3D Fichera layer $\Lam = (-1,\infty)^3 \setminus [0,\infty)^3$ with planar threshold $\lambda_*^{\mathrm{layer}}$ (2D L-bend $\Om_\infty = (-1,\infty)^2 \setminus [0,\infty)^2$), and the 3D Fichera cross $\Gam_3 = \{x \in \R^3 : \min(|x_1|,|x_2|,|x_3|) < 1/2\}$ with planar threshold $\lambda_*^{\mathrm{cross}}$ (2D cross $\Gam_2 = \{x \in \R^2 : \min(|x_1|,|x_2|) < 1/2\}$). Every computer-assisted result below is completely independent of Part~I and imports zero external numerical bounds.
+
+% =============================================================================
+\section{Self-Certified Planar Thresholds for Both Layer and Cross}
+\label{sec:2d-cert}
+% =============================================================================
+
+To certify both $\lambda_*^{\mathrm{layer}}$ and $\lambda_*^{\mathrm{cross}}$ from scratch, we first establish $\lambda_2 \ge \pi^2$ for each planar waveguide via $H^1$-only 2D Crouzeix--Raviart inertia, and then enclose $\lambda_*$ via zero-$H^2$ Goerisch--Temple.
+
+\subsection{Zero-Tail 2D Crouzeix--Raviart Uniqueness Below \texorpdfstring{$\pi^2$}{pi\^{}2}}
+
+\paragraph{Planar L-bend $\Om_\infty$.}
+Partition $\Om_\infty$ into the bounded core $\Om_L := (-1, L)^2 \setminus [0, L)^2$ and two semi-infinite arms $E_1(L) = (L,\infty)\times(-1,0)$ and $E_2(L) = (-1,0)\times(L,\infty)$. On each arm, 1D Dirichlet Poincar\'e across the unit width gives $\int_{E_k(L)}(|\nabla u|^2 - \pi^2|u|^2)\dd x \ge 0$ with zero tail penalty. Throughout Part~II, for any bounded truncated core $\Om$ of a physical waveguide $\Om_{\mathrm{full}}$, we write $H_{\mathrm{phys}}^1(\Om) := \{u \in H^1(\Om) : u = 0 \text{ on } \partial\Om \cap \partial\Om_{\mathrm{full}}\}$ (Dirichlet on physical walls, free/Neumann on artificial truncation cuts). Reflecting across $x_1 = x_2$ splits $H_{\mathrm{phys}}^1(\Om_L)$ orthogonally into symmetric (Neumann on $x_1=x_2$) and odd (Dirichlet on $x_1=x_2$) subspaces on $\Om_L^+ := \{(x_1, x_2) \in \Om_L : x_1 < x_2\}$.
+
+\paragraph{Planar cross $\Gam_2$.}
+Under $C_2^2$ coordinate reflections $(x_1, x_2) \mapsto (\pm x_1, \pm x_2)$, $H_0^1(\Gam_2)$ splits orthogonally on the first-quadrant cross $Q_2 := (0,\infty)^2 \setminus [1/2,\infty)^2$ into four parity sectors $\Nbc\Nbc$, $\Dbc\Nbc$, $\Nbc\Dbc$, and $\Dbc\Dbc$. The three odd sectors are eliminated analytically: partitioning $Q_2 = ((0,1/2)\times(0,\infty)) \sqcup ((1/2,\infty)\times(0,1/2))$ and applying the 1D mixed-BC Friedrichs inequality on $(0, 1/2)$ (constant $(\pi/(2\cdot\frac{1}{2}))^2 = \pi^2$) along $x_1$ on the first piece ($u(0, x_2) = 0$) and along $x_2$ on the second piece ($u(x_1, 1/2) = 0$) gives $\lambda_1(Q_2^{\Dbc\Nbc}) \ge \pi^2$, and similarly $\Nbc\Dbc, \Dbc\Dbc \ge \pi^2$. On $Q_{2,L} := (0, L)^2 \setminus [1/2, L)^2$ with $L = 2$, the outer arms $(2,\infty)\times(0,1/2)$ and $(0,1/2)\times(2,\infty)$ satisfy $\int_{\text{arm}}(|\nabla u|^2 - \pi^2|u|^2)\dd x \ge 0$ by 1D mixed-BC Friedrichs on $(0, 1/2)$.
+
+\begin{lemma}[$H^1$-Only 2D Kuhn Crouzeix--Raviart Projection Bound]
+\label{lem:2d-cr-part2}
+Let $\mathcal{T}_h^{\mathrm{2D}}$ ($h = 1/n$) be the uniform Kuhn triangulation dividing each $h\times h$ square along its northeast diagonal into two right isosceles triangles of leg $h$, and let $P_h^{\mathrm{CR}}$ be the edge-average Crouzeix--Raviart interpolant. For every triangle $T \in \mathcal{T}_h^{\mathrm{2D}}$ and every $u \in H^1(T)$,
+\begin{equation}
+\label{eq:2d-cr-const-p2}
+\|u - P_h^{\mathrm{CR}} u\|_{L^2(T)}^2 \le \kappa_{\mathrm{2D}}^2\,h^2\|\nabla(u - P_h^{\mathrm{CR}} u)\|_{L^2(T)}^2,
+\qquad \kappa_{\mathrm{2D}}^2 := \frac{2}{\pi^2} + \frac{1}{36}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $e := (u - P_h^{\mathrm{CR}} u)|_T$ with mean $\bar{e}$ and centroid $c = \frac{1}{3}(v_0+v_1+v_2)$. Because $T$ is convex with $\diam(T) = \sqrt{2}\,h$, the optimal Payne--Weinberger inequality \cite{PayneWeinberger1960,Bebendorf2003} gives $\|e - \bar{e}\|_{L^2(T)}^2 \le \frac{2}{\pi^2}h^2\|\nabla e\|_{L^2(T)}^2$. Applying the divergence theorem to $(x-c)e$ (using constant $(x-c)\cdot n$ and $\int_E e\dd s = 0$ on each edge) yields $2|T|\bar{e} = -\int_T (x-c)\cdot\nabla e\dd x$, whence Cauchy--Schwarz and exact barycentric integration $\frac{1}{|T|}\int_T |x-c|^2\dd x = \frac{1}{36}\sum_{i<j}|v_i - v_j|^2 = \frac{4h^2}{36}$ give $|T|\bar{e}^2 \le \frac{1}{36}h^2\|\nabla e\|_{L^2(T)}^2$. Adding both terms proves \eqref{eq:2d-cr-const-p2} using only $H^1$ regularity \cite{LiuOishi2013,CarstensenGedicke2014}.
+\end{proof}
+
+Note on unweighted vs.\ $\pi^2$-weighted shifts: with unweighted broken matrices $A_h^{\mathrm{unw}}(v,w) = \sum_T \int_T \nabla v\cdot\nabla w$ and $M_h^{\mathrm{unw}}(v,w) = \sum_T \int_T vw$, shifting by $s_{\mathrm{2D}} = 10$ on $A_h^{\mathrm{unw}} - s_{\mathrm{2D}} M_h^{\mathrm{unw}}$ is identical to shifting by $\tilde{s}_{\mathrm{2D}} = 10/\pi^2$ on $A_h^{\mathrm{unw}} - \tilde{s}_{\mathrm{2D}}(\pi^2 M_h^{\mathrm{unw}})$. By the projection transfer of Theorem~\ref{thm:cr3d-p2} below, the continuous Morse index at $\pi^2$ is bounded by the negative inertia of $A_h^{\mathrm{unw}} - s_{\mathrm{2D}} M_h^{\mathrm{unw}}$ whenever
+\begin{equation}
+\label{eq:2d-gate-p2}
+\frac{1}{s_{\mathrm{2D}}} + \frac{\kappa_{\mathrm{2D}}^2}{n^2} < \frac{1}{\pi^2}.
+\end{equation}
+For $L = 2$, $n = 16$, and $s_{\mathrm{2D}} = 10$, both verifiers and Lean~4 (\texttt{twoD\_cr\_projection\_gate}) certify $\frac{1}{\pi^2} - (\frac{1}{10} + \frac{\kappa_{\mathrm{2D}}^2}{256}) \ge 4.2110495 \times 10^{-4} > 0$. Exact integer element stencils ($12 n^2 G_2^{\mathrm{int}}$ and $I_3$ after scaling by $6n^2$) yield certified $(n_{\mathrm{neg}}, n_{\mathrm{ambig}})$ in both Verifiers~A and~B:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+\item 2D L-bend $\Om_2^+$: symmetric $(1, 0)$ ($N = 1{,}896$), odd $(0, 0)$ ($N = 1{,}880$) $\implies \lambda_2(-\Delta_{\Om_\infty}^D) \ge \pi^2$;
+\item 2D Cross $Q_{2,2}$: $\Nbc\Nbc$ $(1, 0)$ ($N = 1{,}360$), $\Dbc\Nbc$ numerical cross-check $(0, 0)$ ($N = 1{,}328$) $\implies \lambda_2(-\Delta_{\Gam_2}^D) \ge \pi^2$.
+\end{itemize}
+
+\subsection{Zero-\texorpdfstring{$H^2$}{H2} Goerisch--Temple Enclosure and Mixed-Boundary Spaces}
+
+\begin{proposition}[Non-Circular Zero-$H^2$ Goerisch--Temple Enclosure]
+\label{prop:gt-p2}
+Let $T \ge 0$ be a self-adjoint operator on $\mathcal{H}$ with form domain $\mathcal{V} = D(T^{1/2})$ and closed form $Q(u) = \|T^{1/2} u\|^2$. Suppose:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=1pt]
+\item a nonzero trial vector $u \in \mathcal{V}$ satisfies $\tilde{\lambda} := Q(u)/\|u\|^2 < \rho$;
+\item the shifted quadratic form has negative Morse index $\ind(Q - \rho\|\cdot\|^2) \le 1$ (equivalently, $\operatorname{rank}\mathbf{1}_{[0,\rho)}(T) \le 1$, which excludes continuous spectrum below $\rho$ and bounds the total spectral multiplicity below $\rho$ by $1$).
+\end{enumerate}
+Then $\lambda_1 := \inf\sigma(T) \le \tilde{\lambda} < \rho$ is automatically a simple isolated eigenvalue with $\sigma(T)\setminus\{\lambda_1\} \subset [\rho, \infty)$. Moreover, if $\lambda_1 > 0$ and $\eta \ge \|T^{-1/2} u\|/\|u\|$, then by Jensen's inequality for the spectral measure $\mu_u$ of $u/\|u\|$,
+\[
+\rho\,\eta^2 \ge \rho \int t^{-1}\dd\mu_u(t) \ge \rho \left(\int t\dd\mu_u(t)\right)^{-1} = \frac{\rho}{\tilde{\lambda}} > 1,
+\]
+so the denominator $\rho\eta^2 - 1$ is strictly positive, and integrating $(t - \lambda_1)(t - \rho)/t \ge 0$ against $\dd\mu_u(t)$ (requiring zero $H^2$ or $D(T)$ regularity \cite{GoerischHe1990,Vejchodsky2018}) yields
+\begin{equation}
+\label{eq:gt-formula-p2}
+\frac{\rho - \tilde{\lambda}}{\rho \eta^2 - 1} \le \lambda_1 \le \tilde{\lambda}.
+\end{equation}
+\end{proposition}
+
+\paragraph{Mixed-boundary chamber form spaces.}
+For each of the four Goerisch--Temple witnesses (2D Layer, 3D Layer, 2D Cross, 3D Cross), let $C$ denote the symmetry-reduced bounded fundamental chamber, and partition $\partial C = \Gamma_D(C) \sqcup \Gamma_N(C)$ into:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+\item $\Gamma_D(C)$: the physical Dirichlet walls together with the artificial truncation cutoff;
+\item $\Gamma_N(C)$: the symmetry reflection faces (where primal functions are free/Neumann with nonzero nodal values).
+\end{itemize}
+Specifically:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+\item \textbf{2D Layer chamber} $\Om_{10}^+ = \{(x_1,x_2) \in (-1,10)^2 \setminus [0,10)^2 : x_1 < x_2\}$: $\Gamma_N$ is $\{x_1 = x_2\}$; $\Gamma_D$ is the physical walls plus $\{x_2 = 10\}$.
+\item \textbf{3D Layer chamber} $C_6(11) = \{x \in (-1,11)^3 \setminus [0,11)^3 : x_1 < x_2 < x_3\}$: $\Gamma_N$ is $\{x_1 = x_2\} \cup \{x_2 = x_3\}$; $\Gamma_D$ is the physical walls plus $\{x_3 = 11\}$.
+\item \textbf{2D Cross chamber} $W_{2,7}^{\mathrm{cross}} = \{0 < x_1 < x_2 < 7,\ x_1 < 1/2\}$: $\Gamma_N$ is $\{x_1 = 0\} \cup \{x_1 = x_2\}$; $\Gamma_D$ is $\{x_1 = 1/2,\ x_2 > 1/2\} \cup \{x_2 = 7\}$.
+\item \textbf{3D Cross chamber} $W_{3,6}^{\mathrm{cross}} = \{0 < x_1 < x_2 < x_3 < 6,\ x_1 < 1/2\}$: $\Gamma_N$ is $\{x_1 = 0\} \cup \{x_1 = x_2\} \cup \{x_2 = x_3\}$; $\Gamma_D$ is $\{x_1 = 1/2,\ x_2 > 1/2\} \cup \{x_3 = 6\}$.
+\end{enumerate}
+The primal witness belongs to the exact mixed-boundary form space
+\begin{equation}
+\label{eq:mixed-chamber}
+\mathcal{V}(C) := \{v \in H^1(C) : \Tr v = 0 \text{ on } \Gamma_D(C)\}.
+\end{equation}
+Even symmetry reflection across $\Gamma_N(C)$ (plus extension by zero beyond the artificial cutoff) extends any $u_h \in \mathcal{V}(C)$ cleanly into $H_0^1$ of the full unbounded physical domain, preserving the Rayleigh quotient identically. Paired with an equilibrated dual flux $q_h \in H(\Div; C)$ satisfying $q_h \cdot n = 0$ on $\Gamma_N(C)$ and on the artificial cutoff, covariant reflection (and zero extension beyond the cutoff) places $q_h$ in $H(\Div)$ of the full unbounded domain. Setting $r_h := u_h + \Div q_h \in L^2(C)$, integration by parts against any $w \in H_0^1$ gives
+\begin{equation}
+\label{eq:friedrichs-eta-p2}
+\frac{\|(-\Delta^D)^{-1/2} u_h\|_{L^2}}{\|u_h\|_{L^2}}
+\le \eta_{\mathrm{eff}} := \frac{\|q_h\|_{L^2(C)} + C_F\|u_h + \Div q_h\|_{L^2(C)}}{\|u_h\|_{L^2(C)}},
+\end{equation}
+where $C_F$ is any valid Friedrichs constant $\|w\|_{L^2(\Omega_{\mathrm{trunc}})} \le C_F\|\nabla w\|_{L^2(\Omega_\infty)}$ on the reflected truncated domain:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+\item \textbf{2D and 3D Layer:} horizontal $x_1$-fibers vanish at $x_1 = -1$ and have length at most $L_{\mathrm{ub}} + 1$ (or $R_{\mathrm{ub}} + 1$), giving $C_{F,\mathrm{layer,2D}} = 2(10+1)/\pi = 22/\pi$ and $C_{F,\mathrm{layer,3D}} = 2(11+1)/\pi = 24/\pi$.
+\item \textbf{2D and 3D Cross (global diagonal-fiber bound, independent of $L_{\mathrm{ub}}$):} Every line $x + \R\,\mathbf{e}_d$ along the diagonal unit vector $\mathbf{e}_d := d^{-1/2}(1,\dots,1)$ intersects $\Gam_d$ ($d = 2, 3$) in open intervals of length at most $d\sqrt{d}$ with Dirichlet zero endpoints. Indeed, if $x + s\mathbf{e}_d \in \Gam_d$, then at least one coordinate satisfies $|x_i + s/\sqrt{d}| < 1/2$, restricting $s$ to the union of $d$ open intervals of length $\sqrt{d}$ each, so any connected component has length $\le d\sqrt{d}$. By 1D Dirichlet Poincar\'e along $\mathbf{e}_d$ and Fubini,
+\begin{equation}
+\label{eq:cross-cf}
+C_{F,\mathrm{cross,2D}} = \frac{2\sqrt{2}}{\pi}, \qquad C_{F,\mathrm{cross,3D}} = \frac{3\sqrt{3}}{\pi},
+\end{equation}
+globally on $\Gam_2$ and $\Gam_3$ independently of the truncation radius.
+\end{itemize}
+
+\paragraph{Certified 2D thresholds.}
+With $\rho_{\mathrm{2D}} = \pi^2$, corner-graded $\mathbb{P}_2$ primal and equilibrated-with-bounded-residual $\mathrm{RT}_2$ dual witnesses (\texttt{witness/lbend\_2d.bin}, $2.789\text{ MiB}$, $29{,}232$ triangles, $58{,}116$ DOFs; \texttt{witness/cross\_2d.bin}, $2.348\text{ MiB}$, $24{,}624$ triangles, $49{,}324$ DOFs) are independently verified by Verifiers~A and~B with strict outward-directed 12-decimal rounding:
+\begin{align*}
+\lambda_*^{\mathrm{layer}} &\in [9.170032232532,\, 9.170052435836] \text{ (A)}, \quad [9.170032258456,\, 9.170052435073] \text{ (B)}, \\
+\lambda_*^{\mathrm{cross}} &\in [6.510051584784,\, 6.510054914671] \text{ (A)}, \quad [6.510051587722,\, 6.510054913473] \text{ (B)},
+\end{align*}
+strictly enclosed by the canonical intervals in \eqref{eq:planar-enclosures}. Notice that $\lambda_*^{\mathrm{layer}}$ strictly encloses the independent benchmark $[9.1700507, 9.1700511]$ of \cite{Houlberg2026} without importing it, while $\lambda_*^{\mathrm{cross}} \in [6.51005150, 6.51005500]$ ($\approx 0.659606\,\pi^2$, equivalently $\lambda_*^{\mathrm{cross}}/4 \in [1.627512875, 1.627513750] \approx 0.659606\,(\pi/2)^2$ in width-$2$ normalization) sharpens the classical fraction $\approx 0.66$ of the single-channel threshold in \cite{Schult1989}.
+
+% =============================================================================
+\section{Dual-Geometry 3D Tail Reduction, Symmetry Splitting, and CR Inertia}
+\label{sec:3d-cap-thma}
+% =============================================================================
+
+We now present the independent computer-assisted proof showing $\#\sigd(-\Delta_\Lam^D) \le 1$ and $\#\sigd(-\Delta_{\Gam_3}^D) \le 1$ on two distinct truncation geometries ($R = 2.0$ and $R = 2.5$).
+
+\subsection{Unified Truncated-Arm Riccati Reduction and Pinned Rational Tuples}
+
+Feed ONLY the self-certified rational upper thresholds
+\[
+\hat{\lambda}_*^{\mathrm{layer,hi}} := \frac{91{,}700{,}526}{10^7} = 9.1700526, \qquad
+\hat{\lambda}_*^{\mathrm{cross,hi}} := \frac{65{,}100{,}551}{10^7} = 6.5100551
+\]
+into the disjoint arm partition of $\Lam$ (3 outer cones $A_k$ with arm length $R$, core square $S = (-1,0)^2$, Wirtinger constant $C_S^{\mathrm{layer}} = \hat{\lambda}_*^{\mathrm{layer,hi}} - \pi^2/2$, decay rate $\gamma_{\mathrm{layer}} = \sqrt{\pi^2 - \hat{\lambda}_*^{\mathrm{layer,hi}}}$) and of the octant $\mathcal{O} = (0,\infty)^3 \setminus [1/2,\infty)^3$ of $\Gam_3$ (3 outer cones $A_k^{\mathrm{cross}}$ at $x_k > R$ with arm length $R_{\mathrm{arm}} = R - 1/2$, core square $S_c = (0,1/2)^2$, constant $C_S^{\mathrm{cross}} = \hat{\lambda}_*^{\mathrm{cross,hi}}$ without $\pi^2/2$ subtraction because $x_i = 0$ can be Neumann, and decay rate $\gamma_{\mathrm{cross}} = \sqrt{\pi^2 - \hat{\lambda}_*^{\mathrm{cross,hi}}}$).
+
+In both geometries, completing the transverse square at the \emph{true} $\lambda_*$ (analogous to the transverse comparison in Section~\ref{sec:far-cone} with $\beta=0$, using 1D Dirichlet sine modes on $(-1,0)$ for the layer and 1D mixed-BC cosine/sine modes on $(0,1/2)$ for the cross) yields the localized half-line potential $V(t) = c_R E / (1 + e_0 E)$ ($E = e^{-2\gamma(t-R)}$, $e_0 = e^{-2\gamma R_{\mathrm{arm}}}$, $c_R = 2 C_S e_0$, $d_R = c_R e_0/(1 + e_0)$) supported strictly on $S \times (R, \infty)$ (or $S_c \times (R, \infty)$), as illustrated in Figure~\ref{fig:tail-strip}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.86, every node/.style={font=\small}]
+  \begin{scope}[shift={(0,0)}]
+    \fill[blue!14] (-1.2,-1.2) rectangle (0,0);
+    \fill[orange!14] (0,-1.2) rectangle (3.0,0);
+    \fill[orange!14] (-1.2,0) rectangle (0,3.0);
+    \draw[very thick, black] (-1.2,3.0) -- (-1.2,-1.2) -- (3.0,-1.2);
+    \draw[very thick, black] (0,3.0) -- (0,0) -- (3.0,0);
+    \draw[thick, dashed, red!70!black] (3.0,-1.2) -- (3.0,0);
+    \draw[thick, dashed, red!70!black] (-1.2,3.0) -- (0,3.0);
+    \draw[thin, dotted, blue!60!black] (0,-1.2) -- (0,0) -- (-1.2,0);
+    \draw[thin, dashdotted, green!45!black] (-1.2,-1.2) -- (0,0);
+    \node[fill=blue!14, inner sep=1.8pt] at (-0.6,-0.6) {$S$};
+    \node[font=\footnotesize] at (1.5,-0.6) {$L_1(t)$};
+    \node[font=\footnotesize] at (-0.6,1.5) {$L_2(t)$};
+    \node[below] at (-1.2,-1.25) {$-1$};
+    \node[below] at (0,-1.25) {$0$};
+    \node[below] at (3.0,-1.25) {$t$};
+    \node[left] at (-1.25,-1.2) {$-1$};
+    \node[left] at (-1.25,0) {$0$};
+    \node[left] at (-1.25,3.0) {$t$};
+    \node[align=center, font=\footnotesize] at (0.75,-2.05) {(a) Transverse slice $\Om_t \subset A_3$ at $x_3 = t > R$};
+  \end{scope}
+  \begin{scope}[shift={(5.3,0.15)}]
+    \fill[gray!14] (0,0) rectangle (3.35,1.45);
+    \fill[teal!22] (3.35,0) rectangle (4.50,1.45);
+    \fill[red!12] (4.50,0) rectangle (7.05,1.45);
+    \fill[orange!10] (4.50,1.45) -- (7.05,1.45) -- (7.05,2.75) -- (4.50,2.25) -- cycle;
+    \draw[very thick] (0,0) -- (7.05,0);
+    \draw[very thick] (0,0) -- (0,1.45) -- (4.50,1.45);
+    \draw[thick, dashed, teal!70!black] (3.35,0) -- (3.35,1.45);
+    \draw[very thick, red!70!black] (4.50,0) -- (4.50,2.25);
+    \draw[thick, dashed, orange!70!black] (4.50,2.25) -- (7.05,2.75);
+    \draw[thin, dotted] (4.50,1.45) -- (7.05,1.45);
+    \node[align=center, font=\scriptsize] at (1.675,0.72) {Core $S {\times} (-1,R{-}\delta)$\\[2pt]$a=1,\; m=\hat{\lambda}_*^{\mathrm{hi}}$};
+    \node[align=center, font=\footnotesize] at (3.925,0.72) {Strip\\$S_3$};
+    \node[align=center, font=\footnotesize] at (5.775,0.72) {$S \times (R,\infty)$\\$-V(t) \le 0$};
+    \node[align=center, font=\scriptsize] at (5.80,1.95) {$A_3 \setminus$\\$(S{\times}(R,\infty))$};
+    \draw[->, thick] (0,-0.48) -- (7.25,-0.48) node[right] {$x_3$};
+    \draw (0,-0.56) -- (0,-0.40) node[below=4pt] {$-1$};
+    \draw (3.35,-0.56) -- (3.35,-0.40) node[below=4pt] {$R{-}\delta$};
+    \draw (4.50,-0.56) -- (4.50,-0.40) node[below=4pt] {$R$};
+    \node[above, teal!60!black, font=\footnotesize] (striplbl) at (2.20,2.05) {$a=1-\theta,\; m=\hat{\lambda}_*^{\mathrm{hi}}+\mu$};
+    \draw[->, thin, teal!60!black] (striplbl.south east) -- (3.90,1.50);
+    \node[align=center, font=\footnotesize] at (3.75,-2.20) {(b) Longitudinal localization and strip conversion};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric structure of the computer-assisted tail-truncation and volume-conversion reduction (shown for the layer; the octant cross $\mathcal{O}_R$ is identical with core square $S_c=(0,1/2)^2$ and arm length $R-1/2$).}
+\label{fig:tail-strip}
+\end{figure}
+
+\begin{lemma}[Two-Term Exponential Riccati Supersolution and Strip Volume Conversion]
+\label{lem:riccati-strip}
+With $e_0 = e^{-2\gamma R_{\mathrm{arm}}}$, $c_R = 2 C_S e_0$, and $d_R = c_R e_0/(1 + e_0)$, suppose rational constants $a_1 > 0$, $a_2 \ge 0$, $\theta \in (0, 1)$, and $\mu > 0$ satisfy
+\begin{equation}
+\label{eq:riccati-unified}
+2\gamma a_1 \ge c_R, \qquad 4\gamma a_2 + d_R - a_1^2 - 2 a_1 a_2 - a_2^2 \ge 0,
+\end{equation}
+and, setting $\alpha_{\mathrm{cert}} := a_1 + a_2$,
+\begin{equation}
+\label{eq:strip-unified}
+\sqrt{\theta\mu}\,\tanh\!\left(\delta\sqrt{\mu/\theta}\right) \ge \alpha_{\mathrm{cert}}.
+\end{equation}
+Then every $f \in C_c^\infty([R - \delta, \infty))$ satisfies
+\[
+\theta \int_{R-\delta}^R |f'(t)|^2\dd t + \mu \int_{R-\delta}^R |f(t)|^2\dd t
++ \int_R^\infty \big(|f'(t)|^2 - V(t)|f(t)|^2\big)\dd t \ge 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Setting $w(t) := a_1 E(t) + a_2 E(t)^2$ on $[R, \infty)$ and using $V(t) = c_R E - \frac{c_R e_0 E^2}{1 + e_0 E} \le c_R E - d_R E^2$ together with \eqref{eq:riccati-unified} gives $-w' - w^2 \ge V$, so expanding $\int_R^\infty |f' - wf|^2\dd t \ge 0$ yields $\int_R^\infty (|f'|^2 - V|f|^2)\dd t \ge -w(R)|f(R)|^2 = -\alpha_{\mathrm{cert}}|f(R)|^2$. On $[R-\delta, R]$, setting $\beta := \sqrt{\mu/\theta}$ and $g(t) := \beta\tanh(\beta(t - (R - \delta)))$ satisfies $g(R-\delta) = 0$, $\theta(g' + g^2) = \mu$, and $\theta g(R) = \sqrt{\theta\mu}\tanh(\beta\delta) \ge \alpha_{\mathrm{cert}}$ by \eqref{eq:strip-unified}, so expanding $\theta\int_{R-\delta}^R |f' - gf|^2\dd t \ge 0$ cancels $-\alpha_{\mathrm{cert}}|f(R)|^2$.
+\end{proof}
+
+On the bounded cores $\Lam_R := (-1, R)^3 \setminus [0, R)^3$ and $\mathcal{O}_R := (0, R)^3 \setminus [1/2, R)^3$, define the three pairwise disjoint end-face strips $S_k := \{x \in \Lam_R : x_k \in (R-\delta, R),\ \max_{j \ne k} x_j < 0\}$ (layer) and $S_k^{\mathrm{cross}} := \{x \in \mathcal{O}_R : x_k \in (R-\delta, R),\ \max_{j \ne k} x_j < 1/2\}$ (cross octant) of depth $\delta = 1/2$ ($k = 1, 2, 3$), which form an $S_3$-invariant family and project strictly onto $S$ or $S_c$. Applying Lemma~\ref{lem:riccati-strip} on each strip converts the boundary penalty into piecewise-constant core weights $(a, m) = (1-\theta, \hat{\lambda}_*^{\mathrm{hi}} + \mu)$ on $\bigsqcup_{k=1}^3 S_k$ (resp.\ $\bigsqcup_{k=1}^3 S_k^{\mathrm{cross}}$) and $(1, \hat{\lambda}_*^{\mathrm{hi}})$ elsewhere in the core. Table~\ref{tab:riccati-pinned} lists the \textbf{single pinned set of exact rational tuples} (denominator $D = 10^7$) shared identically across this manuscript, Verifier~A, Verifier~B, and Lean~4.36.0 (\texttt{Fichera/TailRiccati.lean}).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact unified rational Riccati, strip, and 3D CR parameters (denominator $D = 10^7$) shared identically across this paper, Verifier~A, Verifier~B, and Lean~4.36.0 (\texttt{TailRiccati.lean}). All margins are strictly positive across all four verifications.}
+\label{tab:riccati-pinned}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+Geom.\ $(R,\delta,n)$ & $10^7\hat{\lambda}_*^{\mathrm{hi}}$ & $10^7 a_1$ & $10^7 a_2$ & $10^7\theta$ & $10^7\mu$ & Strip marg.\ $\ge$ & $\varepsilon_{\mathrm{hi}} \le$ & $s$ & CR slack $\ge$ \\
+\midrule
+Layer $(2.0,0.5,12)$ & $91700526$ & $1784475$ & $72733$ & $508000$ & $7413000$ & $8.257{\times}10^{-6}$ & $0.0230483$ & $103/100$ & $6.077{\times}10^{-3}$ \\
+Layer $(2.5,0.5,12)$ & $91700526$ & $773180$ & $12650$ & $221000$ & $3082000$ & $9.620{\times}10^{-5}$ & $0.0213943$ & $41/40$ & $2.996{\times}10^{-3}$ \\
+Cross $(2.0,0.5,10)$ & $65100551$ & $145341$ & $0$ & $50000$ & $520000$ & $3.572{\times}10^{-4}$ & $0.0209625$ & $103/100$ & $8.163{\times}10^{-3}$ \\
+Cross $(2.5,0.5,10)$ & $65100551$ & $23249$ & $2$ & $10000$ & $80000$ & $1.876{\times}10^{-4}$ & $0.0207386$ & $41/40$ & $3.651{\times}10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Full-Space Symmetry Reductions (\texorpdfstring{$S_3$}{S3} on Layer, \texorpdfstring{$C_2^3 \rtimes S_3$}{C2\^{}3 rtimes S3} on Cross)}
+
+\paragraph{Layer ($S_3$ with explicit $J$-isometry).}
+Under $S_3$ permutations of $(x_1, x_2, x_3)$ on $H_{\mathrm{phys}}^1(\Lam_R)$, define $P_{\mathrm{triv}} = \frac{1}{6}\sum_\sigma U_\sigma$, $P_{\mathrm{alt}} = \frac{1}{6}\sum_\sigma \sgn(\sigma) U_\sigma$, $P_{E_2} = I - P_{\mathrm{triv}} - P_{\mathrm{alt}}$, $P_{\mathrm{even/odd}} = \frac{1}{2}(I \pm U_{(12)})$, and $P_{E_2^\pm} = P_{E_2} P_{\mathrm{even/odd}}$. The operator $J_{\mathrm{raw}} := U_{(123)} - U_{(132)}$ satisfies $U_{(12)} J_{\mathrm{raw}} = -J_{\mathrm{raw}} U_{(12)}$ and $B(J_{\mathrm{raw}} u, J_{\mathrm{raw}} u) = 3 B(u, u)$ for every $u \in \mathcal{H}_{E_2}$ and every $S_3$-invariant quadratic form $B$. Thus $J := \frac{1}{\sqrt{3}} J_{\mathrm{raw}}$ maps $\mathcal{H}_{E_2^+}$ isometrically onto $\mathcal{H}_{E_2^-}$, giving $\ind = \ind_{\mathrm{triv}} + \ind_{\mathrm{alt}} + 2\,\ind_{E_2^-} \le \ind_{\mathrm{triv}} + 2\,\ind_{\mathrm{odd}}$ and reducing full-space uniqueness on $\Lam_R$ to just two chambers: $C_6 = \{x \in \Lam_R : x_1 < x_2 < x_3\}$ ($\ind \le 1$) and $\Lam_R^+ = \{x \in \Lam_R : x_1 < x_2\}$ with Dirichlet on $x_1 = x_2$ ($\ind = 0$).
+
+\paragraph{Cross ($C_2^3 \rtimes S_3$ decomposition).}
+Under coordinate reflections $C_2^3$, $H_{\mathrm{phys}}^1(\Gam_{3,R})$ decomposes orthogonally on the truncated octant $\mathcal{O}_R := (0, R)^3 \setminus [1/2, R)^3$ into eight parity sectors:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+\item $\Nbc\Nbc\Nbc$ (multiplicity $1$), which is $S_3$-invariant and decomposes orthogonally as $\Nbc\Nbc\Nbc_{\mathrm{triv}} \oplus \Nbc\Nbc\Nbc_{\mathrm{alt}} \oplus \Nbc\Nbc\Nbc_{E_2^+} \oplus \Nbc\Nbc\Nbc_{E_2^-}$. By the same $J$-isometry mapping $E_2^+$ onto $E_2^-$, its negative index satisfies $\ind_{\Nbc\Nbc\Nbc} \le \ind_{\Nbc\Nbc\Nbc_{\mathrm{triv}}} + 2\,\ind_{\Nbc\Nbc\Nbc_{\mathrm{odd}}}$, reducing the check to two chambers: the $1/48$ Weyl chamber $\{0 < x_1 < x_2 < x_3 < R,\ x_1 < 1/2\}$ (Neumann on $x_1=0, x_1=x_2, x_2=x_3$) and the half-octant $\mathcal{O}_R \cap \{x_1 < x_2\}$ (Dirichlet on $x_1 = x_2$ and on the physical walls). Breaking the 2-fold $S_3$-degenerate excited doublet in $\Nbc\Nbc\Nbc$ isolates the smallest Weyl chamber (reducing DOFs by $5.89\times$ at $R = 2.0$ and $5.91\times$ at $R = 2.5$ relative to the unsplit octant: $9{,}600$ vs.\ $56{,}550$ and $15{,}700$ vs.\ $92{,}850$), reduces combined symbolic $LDL^T$ lower-factor fill-in across the trivial and odd sectors relative to the unsplit octant ($1.92\times$--$1.95\times$ under Verifier~B's \texttt{bfs\_nd} ordering and $2.58\times$--$3.87\times$ under Verifier~A's geometric nested dissection), and avoids unpivoted pivot ambiguities.
+\item $\Dbc\Nbc\Nbc$, $\Nbc\Dbc\Nbc$, $\Nbc\Nbc\Dbc$ (multiplicity $3$, unitarily equivalent under $S_3$).
+\item $\Dbc\Dbc\Nbc$, $\Dbc\Nbc\Dbc$, $\Nbc\Dbc\Dbc$ (multiplicity $3$, unitarily equivalent under $S_3$) and $\Dbc\Dbc\Dbc$ (multiplicity $1$), which are analytically $\ge \pi^2 > \lambda_*^{\mathrm{cross}}$: on $\Dbc\Dbc\Nbc$, partitioning $\mathcal{O}$ into $\{x_1 < 1/2\}$, $\{x_1 \ge 1/2,\ x_2 < 1/2\}$, and $\{x_1, x_2 \ge 1/2\}$ (where the domain definition forces $x_3 \in (0, 1/2)$ with the physical Dirichlet wall at $x_3 = 1/2$) gives 1D energy $\ge \pi^2$ on every piece (the same partition covers $\Dbc\Dbc\Dbc$ and the permuted cases), and all are \emph{also} numerically certified $(0, 0)$ in both verifiers as redundant cross-checks.
+\end{itemize}
+
+\subsection{\texorpdfstring{$H^1$}{H1}-Only 3D Kuhn CR Projection Bound and Exact Integer Pencils}
+
+Because re-entrant edges restrict eigenfunctions to $H^{5/3-\varepsilon} \not\subset H^2$, our 3D Crouzeix--Raviart inertia theorem relies exclusively on $H^1$ regularity.
+
+\begin{theorem}[$H^1$-Only 3D Kuhn CR Projection Bound and Weighted Index Transfer]
+\label{thm:cr3d-p2}
+Let $\mathcal{T}_h$ ($h = 1/n$ with $Rn, \delta n \in \Z$, and $n$ even on the unit cross so the mesh aligns with the walls $x_i = 1/2$) be the standard Kuhn triangulation dividing each $h$-cube into six congruent tetrahedra $T(i;\pi) = \{x : y_{\pi(1)} \ge y_{\pi(2)} \ge y_{\pi(3)}\}$, and let $P_h : H_D^1(\Om) \to V_{h,D}^{\mathrm{CR}}$ be the face-average Crouzeix--Raviart interpolant on a fundamental chamber $\Om$ with cell-constant weights $a_T > 0$ and $m_T > 0$. Then for every $u \in H_D^1(\Om)$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item $A_h(u - P_h u, v_h) = 0$ for all $v_h \in V_{h,D}^{\mathrm{CR}}$ and $\|u\|_A^2 = \|P_h u\|_{A_h}^2 + \|u - P_h u\|_{A_h}^2$.
+\item On every Kuhn tetrahedron $T$, $\|u - P_h u\|_{L^2(T)}^2 \le \kappa_{\mathrm{3D}}^2 h^2 \|\nabla(u - P_h u)\|_{L^2(T)}^2$ with $\kappa_{\mathrm{3D}}^2 := \frac{3}{\pi^2} + \frac{1}{72}$.
+\item Put $\varepsilon := \frac{\kappa_{\mathrm{3D}}^2}{n^2}\max_T (m_T/a_T)$. If a shift $s > 0$ satisfies $\frac{1}{s} + \varepsilon < 1$ and the symmetric matrix pencil $(A_h, M_h)$ on $V_{h,D}^{\mathrm{CR}}$ has at most $k$ generalized eigenvalues $\lambda_j < s$ and none equal to $s$ (equivalently, $\ker(A_h - s M_h) = \{0\}$ and $\ind(A_h - s M_h) \le k$; in particular, an unpivoted interval $LDL^T$ factorization of $A_h - s M_h$ returning $n_{\mathrm{neg}} \le k$ and $n_{\mathrm{ambig}} = 0$ is a sufficient numerical certificate), then $\ind(A_{\mathrm{core}} - M_{\mathrm{core}}) \le k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) is immediate from the divergence theorem since $\nabla v_h|_T$ is constant. For~(ii), on a Kuhn tetrahedron of side $h$, $\diam(T) = \sqrt{3}\,h$ gives $\|e - \bar{e}\|_{L^2(T)}^2 \le \frac{3h^2}{\pi^2}\|\nabla e\|_{L^2(T)}^2$ by Payne--Weinberger \cite{PayneWeinberger1960,Bebendorf2003}, while $\frac{1}{|T|}\int_T |x-c|^2\dd x = \frac{1}{80}\sum_{i<j}|v_i - v_j|^2 = \frac{10h^2}{80}$ and $3|T|\bar{e} = -\int_T(x-c)\cdot\nabla e$ give $|T|\bar{e}^2 \le \frac{1}{72}h^2\|\nabla e\|_{L^2(T)}^2$. For~(iii), because $M_h$ is symmetric positive definite on $V_{h,D}^{\mathrm{CR}}$, the generalized pencil $(A_h, M_h)$ admits an $M_h$-orthonormal basis of generalized eigenvectors $A_h w_j = \lambda_j M_h w_j$. Let $W := \operatorname{span}\{w_j : \lambda_j < s\}$ ($\dim W \le k$) and $U := \{u \in H_D^1(\Om) : M_h(P_h u, w) = 0\ \forall w \in W\}$. Then $s\|P_h u\|_M^2 \le \|P_h u\|_{A_h}^2$ for all $u \in U$, and the square-root-free Young inequality with $\alpha = s\varepsilon$ gives
+\begin{align*}
+\|u\|_M^2
+&\le (1 + s\varepsilon)\|P_h u\|_M^2 + (1 + (s\varepsilon)^{-1})\|u - P_h u\|_M^2 \\
+&= \left(\frac{1}{s} + \varepsilon\right)\!\big(s\|P_h u\|_M^2 + \varepsilon^{-1}\|u - P_h u\|_M^2\big)
+\le \left(\frac{1}{s} + \varepsilon\right)\|u\|_A^2,
+\end{align*}
+proving strict positivity of $A_{\mathrm{core}} - M_{\mathrm{core}}$ on $U\setminus\{0\}$ \cite{Liu2015,Liu2019}.
+\end{proof}
+
+Scaling the 3D Kuhn pencil by $120 n^3 D$ produces exact 64-bit integer element blocks $180 n^2 a_{\mathrm{num}} G_3^{\mathrm{int}}$ and $m_{\mathrm{num}} M_3^{\mathrm{int}}$ (where $G_3^{\mathrm{int}}$ is the $4\times 4$ path-graph Laplacian and $M_3^{\mathrm{int}} = 9I_4 - \mathbf{1}\mathbf{1}^T$), eliminating floating-point assembly error prior to interval $LDL^T$ factorization. Table~\ref{tab:inertia-full} reports the complete dual-verifier inertia and negative-control matrix across both domains and both truncation geometries ($n_{\mathrm{ambig}} = 0$ on every single matrix), completing Theorem~\ref{thm:cap-uniqueness}.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete dual-verifier inertia and negative-control matrix across both 3D Layer and 3D Cross on two truncation geometries ($R=2.0$ and $R=2.5$). All $32$ inertia matrices ($37/37$ claims) are independently certified with $n_{\mathrm{ambig}} = 0$ by Verifiers~A, SA, and~B in default replay (and also by SB under \texttt{{-}{-}full-sb}).}
+\label{tab:inertia-full}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lllcrrc}
+\toprule
+Domain / Geom. & Sector & Shift $s$ & Role & $N$ & Verifiers & $(n_{\mathrm{neg}}, n_{\mathrm{ambig}})$ \\
+\midrule
+2D Layer $(2,16)$ & $\Om_2^+$ sym / odd & $10$ & 2D cert & $1{,}896$ / $1{,}880$ & A,SA,B,SB & $(1,0)$ / $(0,0)$ \\
+2D Cross $(2,16)$ & $Q_{2,2}$ $\Nbc\Nbc$ / $\Dbc\Nbc$ & $10$ & 2D cert & $1{,}360$ / $1{,}328$ & A,SA,B,SB & $(1,0)$ / $(0,0)$ \\
+\midrule
+Layer $G_1$ $(2.0,12)$ & $C_6$ / $\Lam_2^+$ & $103/100$ & 3D cert & $65{,}808$ / $194{,}544$ & A,SA,B,SB & $(1,0)$ / $(0,0)$ \\
+Layer $G_1$ $(2.0,12)$ & $C_6$, $\Lam_2^+$ & $\frac{90,115,104}{100}$ & 3 neg.\ ctrl & $65{,}808$ / $194{,}544$ & A,SA,B,SB & $(0,0),(2,0),(1,0)$ \\
+Layer $G_2$ $(2.5,12)$ & $C_6$ / $\Lam_{2.5}^+$ & $41/40$ & 2nd cert & $94{,}140$ / $278{,}964$ & A,SA,B,SB & $(1,0)$ / $(0,0)$ \\
+Layer $G_2$ $(2.5,12)$ & $C_6$, $\Lam_{2.5}^+$ & $\frac{90,116,104}{100}$ & 3 neg.\ ctrl & $94{,}140$ / $278{,}964$ & A,SA,B,SB & $(0,0),(2,0),(1,0)$ \\
+\midrule
+Cross $G_1$ $(2.0,10)$ & $\Nbc\Nbc\Nbc_{\mathrm{triv}}$ / $\Nbc\Nbc\Nbc_{\mathrm{odd}}$ & $103/100$ & 3D cert & $9{,}600$ / $28{,}100$ & A,SA,B,SB & $(1,0)$ / $(0,0)$ \\
+Cross $G_1$ $(2.0,10)$ & $\Dbc\Nbc\Nbc$ / $\Dbc\Dbc\Nbc$ / $\Dbc\Dbc\Dbc$ & $103/100$ & cert/chk & $55.8\mathrm{k}/55.0\mathrm{k}/54.2\mathrm{k}$ & A,SA,B,SB & $(0,0)$ all three \\
+Cross $G_1$ $(2.0,10)$ & $\Nbc\Nbc\Nbc_{\mathrm{t,o}}$, $\Dbc\Nbc\Nbc$ & $\frac{70,138,120,115}{100}$ & 4 neg.\ ctrl & $9.6\mathrm{k}/28.1\mathrm{k}/55.8\mathrm{k}$ & A,SA,B,SB & $(0,0),(2,0),(1,0),(1,0)$ \\
+Cross $G_2$ $(2.5,10)$ & $\Nbc\Nbc\Nbc_{\mathrm{triv}}$ / $\Nbc\Nbc\Nbc_{\mathrm{odd}}$ & $41/40$ & 2nd cert & $15{,}700$ / $46{,}200$ & A,SA,B,SB & $(1,0)$ / $(0,0)$ \\
+Cross $G_2$ $(2.5,10)$ & $\Dbc\Nbc\Nbc$ / $\Dbc\Dbc\Nbc$ / $\Dbc\Dbc\Dbc$ & $41/40$ & 2nd chk & $91.6\mathrm{k}/90.4\mathrm{k}/89.1\mathrm{k}$ & A,SA,B,SB & $(0,0)$ all three \\
+Cross $G_2$ $(2.5,10)$ & $\Nbc\Nbc\Nbc_{\mathrm{t,o}}$, $\Dbc\Nbc\Nbc$ & $\frac{70,120,110,110}{100}$ & 4 neg.\ ctrl & $15.7\mathrm{k}/46.2\mathrm{k}/91.6\mathrm{k}$ & A,SA,B,SB & $(0,0),(2,0),(1,0),(1,0)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================
+\section{Certified 3D Enclosures, Piola Flux Continuity, and Core Stability}
+\label{sec:thmb-core}
+% =============================================================================
+
+\subsection{Unsigned Piola Transform, Area-Vector Fluxes, and Canonical \texorpdfstring{$\rho$}{rho} Alignment}
+
+To guarantee exact structural $H(\Div)$ conformity across all positively and negatively oriented Kuhn simplices in the 3D $\mathbb{P}_3$/$\mathrm{RT}_3$ witnesses (\texttt{witness/thmb\_3d.bin}, $7.879\text{ MiB}$, $19{,}000$ tetrahedra, $83{,}665$ $\mathbb{P}_3$ DOFs, $37{,}900$ stored flux faces; \texttt{witness/cross\_3d.bin}, $5.220\text{ MiB}$, $12{,}663$ tetrahedra, $58{,}734$ $\mathbb{P}_3$ DOFs, $24{,}552$ stored flux faces), both verifiers use the \textbf{unsigned} contravariant Piola transform
+\begin{equation}
+\label{eq:unsigned-piola}
+q \circ F_T = |\det J_T|^{-1} J_T \hat{q}, \qquad
+(\Div q) \circ F_T = |\det J_T|^{-1}\,\widehat{\Div}\,\hat{q},
+\end{equation}
+paired with the \textbf{canonical area-vector flux convention}: each face $F$ is canonically ordered by lexicographic vertex coordinates $v_a <_{\mathrm{lex}} v_b <_{\mathrm{lex}} v_c$ with canonical area vector $n_{\mathrm{area}}(F) := (v_b - v_a) \times (v_c - v_a)$, and the ten $\mathrm{RT}_3$ normal-flux Lagrange values $q \cdot n_{\mathrm{area}}(F)$ are stored once per face. Under an affine map $F_T$ with Jacobian $J_T$, any ordered tangent cross product transforms via the signed cofactor identity $(J_T u)\times(J_T v) = (\det J_T)\,J_T^{-T}(u\times v)$, whereas the physical \emph{outward} area vector $n_{\mathrm{out}}(T, F)$ transforms as $|\det J_T|\,J_T^{-T}\hat{n}_{\mathrm{out}}(\hat{T}, \hat{F})$ regardless of $\sgn(\det J_T)$. Writing $n_{\mathrm{area}}(F) = \sigma_{T,F}\,n_{\mathrm{out}}(T, F)$ with the exact integer orientation sign $\sigma_{T,F} \in \{+1, -1\}$ determined from the opposite vertex of $T$ and combining with the unsigned Piola transform \eqref{eq:unsigned-piola} yields $(q \circ F_T)\cdot n_{\mathrm{area}}(F) = \sigma_{T,F}\,(\hat{q}\cdot\hat{n}_{\mathrm{out}}(\hat{T}, \hat{F}))$. Both verifiers structurally assert that every interior face has \texttt{touch == 2} and $\sigma_{T_1, F} + \sigma_{T_2, F} = 0$, and every boundary face on $\Gamma_N(C)$ or the cutoff has \texttt{touch == 1} with zero flux DOFs, guaranteeing exact $H(\Div)$ conformity.
+
+Offline witness generation eliminates elementwise mean divergence defects via an unweighted dual graph-Laplacian solve followed by local elementwise $\mathrm{RT}_3$ bubble equilibration, producing equilibrated fluxes with bounded relative divergence residuals $\|u_h + \Div q_h\|/\|u_h\| \le 1.11\times 10^{-11}$ (A) / $1.37\times 10^{-12}$ (B) on the Layer and $\le 2.71\times 10^{-11}$ (A) / $3.28\times 10^{-12}$ (B) on the Cross (all four 2D and 3D witnesses strictly below the fail-closed $10^{-10}$ residual gate enforced in both verifiers).
+
+\paragraph{Canonical planar $\rho$ alignment and outward-directed rounding.}
+To eliminate any parameter drift between the two independent verifiers and this manuscript, \textbf{both} Verifier~A and Verifier~B feed the fixed canonical rational planar lower endpoint from \texttt{data/claims.tsv}---namely $\rho_{\mathrm{layer}} = 9.17003220$ and $\rho_{\mathrm{cross}} = 6.51005150$---into 3D Goerisch--Temple (Proposition~\ref{prop:gt-p2}) after fail-closed checking that each canonical endpoint lies $\le$ their own independently certified 2D lower bound. Furthermore, every printed 12-decimal endpoint is computed with strict outward-directed floor/ceil rounding:
+\begin{align*}
+\lambda_1(\Lam) &\in [8.911291007980,\, 8.913937615281] \text{ (A)}, \quad [8.911291332147,\, 8.913937615144] \text{ (B)}, \\
+\lambda_1(\Gam_3) &\in [5.095426635898,\, 5.095858506787] \text{ (A)}, \quad [5.095426649020,\, 5.095858506602] \text{ (B)}, \\
+\frac{\Delta_{\mathrm{cross}}}{\Delta_{\mathrm{layer}}} &\in [5.465239118982,\, 5.523850106463] \text{ (A)}, \quad [5.465245993825,\, 5.523849488422] \text{ (B)}.
+\end{align*}
+All three intervals lie strictly inside the canonical outward-rounded claims \eqref{eq:3d-enclosures}--\eqref{eq:gap-ratio}, completing Theorem~\ref{thm:cap-enclosures}. Table~\ref{tab:witnesses} summarizes all four compact self-verified binary witnesses (total size $18.236\text{ MiB}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of all four compact self-verified Goerisch--Temple binary witnesses ($18.236\text{ MiB}$ total). Every witness satisfies exact structural face-orientation cancellation (\texttt{touch == 2}, \texttt{sign\_sum == 0}) and $\|r_h\|/\|u_h\| \le 10^{-10}$.}
+\label{tab:witnesses}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrcr}
+\toprule
+Witness File & Size & Elements & Primal DOFs & Stored Facets & Global $C_F$ & $\|r_h\|/\|u_h\| \le$ (A / B) \\
+\midrule
+\texttt{witness/lbend\_2d.bin} & $2.789\text{ MiB}$ & $29{,}232$ $\mathbb{P}_2/\mathrm{RT}_2$ & $58{,}116$ & $43{,}938$ & $22/\pi$ & $3.47{\times}10^{-12}$ / $6.71{\times}10^{-13}$ \\
+\texttt{witness/thmb\_3d.bin} & $7.879\text{ MiB}$ & $19{,}000$ $\mathbb{P}_3/\mathrm{RT}_3$ & $83{,}665$ & $37{,}900$ & $24/\pi$ & $1.11{\times}10^{-11}$ / $1.37{\times}10^{-12}$ \\
+\texttt{witness/cross\_2d.bin} & $2.348\text{ MiB}$ & $24{,}624$ $\mathbb{P}_2/\mathrm{RT}_2$ & $49{,}324$ & $36{,}822$ & $2\sqrt{2}/\pi$ & $7.78{\times}10^{-12}$ / $1.43{\times}10^{-12}$ \\
+\texttt{witness/cross\_3d.bin} & $5.220\text{ MiB}$ & $12{,}663$ $\mathbb{P}_3/\mathrm{RT}_3$ & $58{,}734$ & $24{,}552$ & $3\sqrt{3}/\pi$ & $2.71{\times}10^{-11}$ / $3.28{\times}10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Localized Core Stability via Sorting-Based Kuhn Simplex Reflection}
+
+We now prove Theorem~\ref{thm:core-stability}. On the unweighted bounded layer core $\Lam_2 = (-1, 2)^3 \setminus [0, 2)^3$ (with Neumann cuts at $\max_i x_i = 2$), the weighted core form $A_{\mathrm{core}} - M_{\mathrm{core}}$ of Table~\ref{tab:riccati-pinned} ($R=2.0, n=12, s=103/100$) already satisfies $a_T \le 1$ and $m_T \ge \hat{\lambda}_*^{\mathrm{layer,hi}}$ everywhere, so its negative inertia upper-bounds the inertia of $-\Delta_{\Lam_2}^{\Nbc} - \hat{\lambda}_*^{\mathrm{layer,hi}}$. Moreover, on any Kuhn tetrahedron $T$ of side $h = 1/n$, we can sharpen the Payne--Weinberger diameter constant $3/\pi^2$ in Theorem~\ref{thm:cr3d-p2} by a factor of $3$ using the exact symmetry of the $S_3$ Weyl reflections.
+
+\begin{lemma}[Sorting-Based Kuhn Simplex Reflection Constant]
+\label{lem:kuhn-refl}
+On any Kuhn tetrahedron $T$ of side $h$, every $e \in H^1(T)$ with zero face averages on $\partial T$ satisfies
+\begin{equation}
+\label{eq:kuhn-refl-const}
+\|e\|_{L^2(T)}^2 \le \kappa_{\mathrm{refl}}^2\, h^2 \|\nabla e\|_{L^2(T)}^2,
+\qquad \kappa_{\mathrm{refl}}^2 := \frac{1}{\pi^2} + \frac{1}{72}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Identify $T$ with the reference Kuhn simplex $\{0 < y_3 < y_2 < y_1 < h\}$ inside the $h$-cube $Q_h = (0, h)^3$. Extend $e - \bar{e}$ to $Q_h$ by coordinate sorting: $\tilde{e}(x_1, x_2, x_3) := (e - \bar{e})(x_{(1)}, x_{(2)}, x_{(3)})$, where $x_{(1)} \ge x_{(2)} \ge x_{(3)}$ are the sorted coordinates. Because sorting is a piecewise-isometric $S_3$-reflection across the diagonal planes, $\tilde{e} \in H^1(Q_h)$ has zero mean on $Q_h$, $\|\tilde{e}\|_{L^2(Q_h)}^2 = 6\|e - \bar{e}\|_{L^2(T)}^2$, and $\|\nabla\tilde{e}\|_{L^2(Q_h)}^2 = 6\|\nabla e\|_{L^2(T)}^2$. On the cube $Q_h$, the exact first nonzero Neumann eigenvalue is $\pi^2/h^2$ (rather than $\pi^2/(3h^2)$), giving $\|e - \bar{e}\|_{L^2(T)}^2 \le \frac{h^2}{\pi^2}\|\nabla e\|_{L^2(T)}^2$. Adding the exact centroid mean bound $|T|\bar{e}^2 \le \frac{h^2}{72}\|\nabla e\|_{L^2(T)}^2$ from Theorem~\ref{thm:cr3d-p2} proves \eqref{eq:kuhn-refl-const}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:core-stability}]
+Replacing $\kappa_{\mathrm{3D}}^2$ by $\kappa_{\mathrm{refl}}^2 = 1/\pi^2 + 1/72$ in Theorem~\ref{thm:cr3d-p2}(iii) on the primary layer geometry ($R=2.0, n=12, \theta=0.0508, \mu=0.7413, s=103/100$) sharpens $\varepsilon$ from $0.0230483$ down to
+\[
+\varepsilon_{\mathrm{refl}} := \frac{\kappa_{\mathrm{refl}}^2}{144}\,\frac{\hat{\lambda}_*^{\mathrm{layer,hi}} + \mu}{1 - \theta} \le 0.0083541671.
+\]
+Hence $b := 1 - \big(\frac{100}{103} + \varepsilon_{\mathrm{refl}}\big) \ge 0.02077204 > 0$, so on the codimension-one subspace $U \subset H_{\mathrm{phys}}^1(\Lam_2)$ (where $A_{\mathrm{core}} - M_{\mathrm{core}}$ is strictly positive by the certified inertia $(1,0)$ on $C_6$ and $(0,0)$ on $\Lam_2^+$),
+\[
+\left(1 - b\right) A_{\mathrm{core}}(u) \ge M_{\mathrm{core}}(u)
+\implies A_{\mathrm{core}}(u) - M_{\mathrm{core}}(u) \ge \frac{b}{1 - b}\,M_{\mathrm{core}}(u)
+\ge c_{\mathrm{core}}\|u\|_{L^2(\Lam_2)}^2,
+\]
+with $c_{\mathrm{core}} := \frac{b}{1 - b}\,\hat{\lambda}_*^{\mathrm{layer,hi}}$. Evaluating directly from the unrounded interval and exact rational expressions (rather than the rounded display above), Verifier~A (\texttt{FE\_UPWARD}), Verifier~B (169-bit \texttt{flint.arb}), and Lean~4.36.0 (\texttt{localized\_core\_stability\_layer\_R20}) independently certify
+\[
+c_{\mathrm{core}} \ge 0.194521366308 > 0.19, \qquad
+\lambda_2^{\Nbc}(\Lam_2) \ge \hat{\lambda}_*^{\mathrm{layer,hi}} + c_{\mathrm{core}} \ge 9.364573966308 > 9.36457.
+\]
+For any measurable potential $0 \le V \le 0.19$ supported in $\Lam_2$, Theorem~\ref{thm:cap-uniqueness}'s core transfer gives $Q_\Lam(u) - \lambda_*^{\mathrm{layer}}\|u\|_{L^2(\Lam)}^2 - \int_{\Lam_2} V|u|^2\dd x \ge A_{\mathrm{core}}(u|_{\Lam_2}) - M_{\mathrm{core}}(u|_{\Lam_2}) - 0.19\|u|_{\Lam_2}\|_{L^2(\Lam_2)}^2 \ge 0$ on the inverse-image subspace $\{u \in H_0^1(\Lam) : u|_{\Lam_2} \in U\}$ of codimension at most $1$ in $H_0^1(\Lam)$ (while form ordering gives $\#\sigd \ge 1$), proving $\#\sigd(-\Delta_\Lam^D - V) = 1$.
+\end{proof}
+
+% =============================================================================
+\section{Verification Architecture, Lean~4.36.0 3-Kernel Bridge, and Tamper Suite}
+\label{sec:verify-lean}
+% =============================================================================
+
+\subsection{Dual Independent Zero-FMA Interval Verifiers}
+
+Every numerical and scalar analytic certificate in this paper---all $37$ canonical claims in \texttt{data/claims.tsv}, all $4$ analytic one-trace rows and Section~\ref{sec:truncations} truncation checks, and Theorem~\ref{thm:core-stability}---is verified independently by two distinct software stacks:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Verifier~A / SA (\texttt{a/}):} Pure C++20 standalone executable (zero Python, permanent \texttt{FE\_UPWARD} with \texttt{\#pragma STDC FENV\_ACCESS ON}, exact \texttt{BigRat} reference Gram construction, up-looking Davis $LDL^T$, 3-axis 40th-percentile Geometric Nested Dissection). Independently verifies all $37/37$ canonical claims, compiled both optimized (\texttt{-O3 -ftrapv}) and with fatal ASan+UBSan; both builds produce byte-identical stdout (A: $\approx 106\text{ s}$, $2.0\text{ GB}$ peak RSS across all $32$ inertia matrices).
+\item \textbf{Verifier~B / SB (\texttt{b/}):} Python~3.12 using 169-bit \texttt{flint.arb} + exact \texttt{fmpq\_mat} reference Gram construction + independent left-looking $U = LD$ C++20 $LDL^T$ solver (\texttt{b/ldl\_b.cpp}) with graph-topological \texttt{bfs\_nd} ordering and deterministic pure-topological Voronoi nested-dissection fallback (\texttt{voronoi\_nd}) on any shift with an unpivoted ambiguous pivot, independently verifying all $37/37$ canonical claims ($\approx 166\text{ s}$, $1.67\text{ GB}$ child peak RSS; byte-identical stdout and $LDL^T$ logs against fatal ASan+UBSan \texttt{ldl\_sb}).
+\end{itemize}
+Both verifiers enforce strict fail-closed parsing of \texttt{data/claims.tsv} (rejecting duplicate keys, partial integer tokens, trailing tokens, unknown keys, and missing canonical keys). All four C++20 binaries (\texttt{verify\_a}, \texttt{verify\_sa}, \texttt{ldl\_b}, \texttt{ldl\_sb}) are compiled with \texttt{-fno-fast-math -ffp-contract=off -frounding-math}, disassembled with \texttt{objdump -d} (asserting non-empty disassembly $\ge 100$ instructions), and verified to contain exact \textbf{0} hardware FMA instructions; all five Python files (\texttt{b/verify\_b.py} and \texttt{gen/*.py}) are parsed with Python's \texttt{ast} module and verified to contain exact \textbf{0} \texttt{ast.Assert} nodes.
+
+\subsection{Pure Lean~4.36.0 3-Kernel Formal Verification Bridge}
+
+\paragraph{Honest Conditional Scope.}
+The Lean~4.36.0 library ($6{,}957$ lines across \texttt{Fichera.lean}, seven submodules, and \texttt{AxiomAudit.lean}; \texttt{import Init} only, zero Mathlib, zero external dependencies, compiled with \texttt{\footnotesize -DwarningAsError=true -DautoImplicit=false}, axioms strictly $\subseteq \{\texttt{propext}\}$ across every public and private declaration, audited across Lean~4.36.0, \texttt{leanchecker {-}{-}fresh}, \texttt{nanoda\_bin}, and \texttt{con-ron {-}{-}verified}) formally verifies the exact rational arithmetic, algebraic identities, constructive linear-functional negative-2-plane obstruction, all four one-trace scalar rows and odd margin, dual-geometry Riccati and CR-gate bounds, localized core stability, $S_3$ and $C_2^3 \rtimes S_3$ group-algebra and conditional index reductions, Goerisch--Temple spectral algebra, and exact binding-gap ratio and width-$2$ scaling arithmetic in any \texttt{OrderedField R}, taking elementary-function brackets, operator-to-form identifications, PDE/min--max characterizations, and binary witness evaluations explicitly as named hypotheses.
+
+In particular, \texttt{Fichera.TraceKernel} adds constructive trichotomy to \texttt{OrderedField R} to prove the following two-plane obstruction with \textbf{zero axioms}:
+\begin{lemma}[Constructive Two-Plane Obstruction in Lean~4]
+\label{lem:lean-two-plane}
+In any \texttt{OrderedField R}, given a linear functional $\ell : H \to R$ and quadratic form $Q : H \to R$ satisfying $Q(w) \ge 0$ whenever $\ell(w) = 0$, for any $u_1, u_2 \in H$ there exist $a, b \in R$ not both zero with $\ell(a u_1 + b u_2) = 0$, and hence $Q$ cannot be strictly negative on all nontrivial linear combinations $a u_1 + b u_2$ (theorems \texttt{\footnotesize exists\_nontrivial\_in\_linear\_kernel} and \texttt{\footnotesize no\_negative\_two\_plane\_of\_linear\_kernel\_nonneg}, zero axioms).
+\end{lemma}
+
+Table~\ref{tab:lean-unified} lists all $10$ exported top-level conditional theorems in \texttt{Fichera/MainTheorems.lean}. Every single one of the $73$ explicitly audited theorems in \texttt{Fichera/AxiomAudit.lean}---and every one of the $1{,}358$ public and private declarations across all eight modules ($888$ zero-axiom, $470$ \texttt{propext}-only)---depends strictly on $\{\texttt{propext}\}$ or no axioms at all ($0$ \texttt{sorryAx}, $0$ \texttt{Classical.choice}, $0$ \texttt{Quot.sound}, $0$ \texttt{Lean.ofReduceBool}, $0$ \texttt{Lean.trustCompiler}). The library passes all four invocations across three independent proof-checking kernels (\texttt{audit/kernels.sh}): (1)~\texttt{lake build {-}{-}wfail} ($18$ jobs, $0$ warnings); (2)~\texttt{leanchecker {-}{-}fresh} across all $8$ modules; (3)~\texttt{nanoda\_bin} exporting all $970$ public theorems with strict \texttt{permitted\_axioms = ["propext"]} and \texttt{unpermitted\_axiom\_hard\_error = true} ($2{,}234$ declarations checked with zero typechecker and zero pretty-printer errors); and (4)~\texttt{con-ron {-}{-}verified {-}{-}jobs=2} ($2{,}088$ declarations accepted in verified mode).
+
+\begin{table}[htbp]
+\centering
+\caption{All $10$ exported top-level conditional theorems in \texttt{Fichera/MainTheorems.lean} ($6{,}957$-line pure \texttt{import Init} Lean~4.36.0 library, audited across three independent kernels). Elementary brackets, form-domain identifications, and PDE/min--max/witness facts enter as explicit named hypotheses.}
+\label{tab:lean-unified}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash\scriptsize\ttfamily}p{6.6cm}>{\raggedright\arraybackslash}p{7.1cm}c}
+\toprule
+\normalfont\footnotesize Top-Level Lean~4.36.0 Theorem & \normalfont\footnotesize Conditional Bridge Scope Verified & \normalfont\footnotesize Axioms \\
+\midrule
+fichera\_analytic\_one\_trace\_uniqueness\_bridge & Rows 1--4 trials/trace/odd margins, \S\ref{sec:truncations} ($T=3,6$), Hardy square, Row-3 2-plane & $\{\texttt{propext}\}$ \\
+fichera\_layer\_2d\_uniqueness\_and\_enclosure & 2D L-bend zero-tail CR gate + Goerisch--Temple enclosure & $\{\texttt{propext}\}$ \\
+fichera\_layer\_theorem\_A\_primary & Layer $R=2.0$ Riccati/strip/CR + $S_3$ $J$-isometry + core stability & $\{\texttt{propext}\}$ \\
+fichera\_layer\_theorem\_A\_secondary & Layer $R=2.5$ Riccati/strip/CR + $S_3$ $J$-isometry & $\{\texttt{propext}\}$ \\
+fichera\_layer\_theorem\_B\_enclosure & Layer 3D Goerisch--Temple + $\Delta_{\mathrm{layer}} > 0.256$ & $\{\texttt{propext}\}$ \\
+fichera\_cross\_2d\_uniqueness\_and\_enclosure & 2D Cross $C_2^2$ splitting + CR gate + Goerisch--Temple enclosure & $\{\texttt{propext}\}$ \\
+fichera\_cross\_theorem\_A\_primary & Cross $R=2.0$ Riccati/strip/CR + $C_2^3 \rtimes S_3$ reduction & $\{\texttt{propext}\}$ \\
+fichera\_cross\_theorem\_A\_secondary & Cross $R=2.5$ Riccati/strip/CR + $C_2^3 \rtimes S_3$ reduction & $\{\texttt{propext}\}$ \\
+fichera\_cross\_theorem\_B\_enclosure & Cross 3D Goerisch--Temple + $\Delta_{\mathrm{cross}} > 1.414$ & $\{\texttt{propext}\}$ \\
+fichera\_unified\_binding\_gap\_ratio & Exact ratio $(5.4652, 5.5239)$, all $6$ width-$2$ bounds, dilation invariance & $\{\texttt{propext}\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Expanded 15-Scenario Hostile Semantic Tamper Suite and Clean-Room Replay}
+
+To guard against silent false positives across Verifier~A, Verifier~B, Lean~4, and hardware/build tooling, the release archive ships a 15-scenario hostile semantic tamper suite (\texttt{audit/tamper\_suite.sh}) executing strictly inside a private temporary sandbox and verifying fail-closed rejection (nonzero exit) across: tightened Layer 3D, Layer/Cross 2D, Cross 3D, and binding-gap-ratio intervals (\textbf{T1}--\textbf{T3}); flipped 2D Layer and Cross inertia claims (\textbf{T4}); duplicate, partial-integer, extra-token, unknown, and missing claim keys in both A and B (\textbf{T5}, \textbf{T8}); corrupted witness headers, trailing bytes, perturbed 3D $\mathrm{RT}_3$ flux DOFs, and $10^{-10}$ residual-gate violations on both Layer and Cross in both A and B (\textbf{T6}, \textbf{T7}, \textbf{T9}); Lean~4 \texttt{sorry} injection (\textbf{T10}) and illicit custom axiom injection rejected by both the strict \texttt{AxiomAudit.lean} allowlist and \texttt{nanoda\_bin} (\textbf{T11}); non-empty \texttt{objdump -d} decoded-instruction disassembly with synthetic ARM64/x86 FMA detector self-test and exact $0$ FMA instructions across all four binaries (\textbf{T12}); exact $0$ \texttt{ast.Assert} nodes across all five Python files (\textbf{T13}); byte-identical cross-build sanitizer determinism (\texttt{A == SA} and \texttt{B == SB} incl.\ $LDL^T$ logs, \textbf{T14}); and negative-control integrity (\textbf{T15}). The entire six-stage pipeline executes offline from any read-only copy via a single command \texttt{./verify\_all.sh}.
+
+% =============================================================================
+\begin{thebibliography}{17}
+\raggedright\small
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BakharevMatveenko2024}
+F.~L. Bakharev and S.~G. Matveenko,
+\emph{Spectra of the Dirichlet Laplacian in 3-dimensional polyhedral layers},
+St.\ Petersburg Math.\ J.\ \textbf{35}(4) (2024), 597--610,
+\href{https://doi.org/10.1090/spmj/1818}{doi:10.1090/spmj/1818},
+arXiv:2304.10575.
+
+\bibitem{BakharevMatveenko2026}
+F.~L. Bakharev and S.~G. Matveenko,
+\emph{Monotonicity of discrete spectra of Dirichlet Laplacian in 3-dimensional layers},
+arXiv:2508.12696v3 (2026).
+
+\bibitem{BakharevNazarov2021}
+F.~L. Bakharev and A.~I. Nazarov,
+\emph{Existence of the discrete spectrum in the Fichera layers and crosses of arbitrary dimension},
+J.\ Funct.\ Anal.\ \textbf{281}(4) (2021), 109071,
+\href{https://doi.org/10.1016/j.jfa.2021.109071}{doi:10.1016/j.jfa.2021.109071},
+arXiv:2006.12045.
+
+\bibitem{Bebendorf2003}
+M.~Bebendorf,
+\emph{A note on the Poincar\'e inequality for convex domains},
+Z.\ Anal.\ Anwend.\ \textbf{22}(4) (2003), 751--756,
+\href{https://doi.org/10.4171/zaa/1170}{doi:10.4171/zaa/1170}.
+
+\bibitem{CarstensenGedicke2014}
+C.~Carstensen and J.~Gedicke,
+\emph{Guaranteed lower bounds for eigenvalues},
+Math.\ Comp.\ \textbf{83}(290) (2014), 2605--2629,
+\href{https://doi.org/10.1090/S0025-5718-2014-02833-0}{doi:10.1090/S0025-5718-2014-02833-0}.
+
+\bibitem{Chesnel2024}
+L.~Chesnel, S.~A. Nazarov, and J.~Taskinen,
+\emph{Spectrum of the Laplacian with mixed boundary conditions in a chamfered quarter of layer},
+J.\ Spectr.\ Theory \textbf{14}(1) (2024), 37--57,
+\href{https://doi.org/10.4171/jst/493}{doi:10.4171/jst/493},
+arXiv:2303.15345.
+
+\bibitem{Dauge2018}
+M.~Dauge, Y.~Lafranche, and T.~Ourmi\`eres-Bonafos,
+\emph{Dirichlet spectrum of the Fichera layer},
+Integral Equations Operator Theory \textbf{90} (2018), Art.~60,
+\href{https://doi.org/10.1007/s00020-018-2486-y}{doi:10.1007/s00020-018-2486-y},
+arXiv:1711.08439.
+
+\bibitem{ExnerSebaStovicek1990}
+P.~Exner, P.~\v{S}eba, and P.~\v{S}\v{t}ov\'{\i}\v{c}ek,
+\emph{Semiconductor edges can bind electrons},
+Phys.\ Lett.\ A \textbf{150} (1990), 179--182,
+\href{https://doi.org/10.1016/0375-9601(90)90117-7}{doi:10.1016/0375-9601(90)90117-7}.
+
+\bibitem{GoerischHe1990}
+F.~Goerisch and Z.~He,
+\emph{The determination of guaranteed bounds to eigenvalues with the use of variational methods I},
+in \emph{Computer Arithmetic and Self-Validating Numerical Methods}, Academic Press (1990), 137--153,
+\href{https://doi.org/10.1016/B978-0-12-708245-5.50012-9}{doi:10.1016/B978-0-12-708245-5.50012-9}.
+
+\bibitem{Houlberg2026}
+A.~Houlberg,
+\emph{\texttt{waveguides-3d-bic-bounds} v2.0.0},
+Ainders Math Lab (2026),
+\href{https://doi.org/10.5281/zenodo.25851116}{doi:10.5281/zenodo.25851116}.
+
+\bibitem{Liu2015}
+X.~Liu,
+\emph{A framework of verified eigenvalue bounds for self-adjoint differential operators},
+Appl.\ Math.\ Comput.\ \textbf{267} (2015), 341--355,
+\href{https://doi.org/10.1016/j.amc.2015.03.048}{doi:10.1016/j.amc.2015.03.048}.
+
+\bibitem{Liu2019}
+X.~Liu,
+\emph{Explicit eigenvalue bounds of differential operators defined by symmetric positive semi-definite bilinear forms},
+J.\ Comput.\ Appl.\ Math.\ \textbf{371} (2020), 112666,
+\href{https://doi.org/10.1016/j.cam.2019.112666}{doi:10.1016/j.cam.2019.112666}.
+
+\bibitem{LiuOishi2013}
+X.~Liu and S.~Oishi,
+\emph{Verified eigenvalue evaluation for the Laplacian over polygonal domains of arbitrary shape},
+SIAM J.\ Numer.\ Anal.\ \textbf{51}(3) (2013), 1634--1654,
+\href{https://doi.org/10.1137/120878446}{doi:10.1137/120878446}.
+
+\bibitem{Pankrashkin2017}
+K.~Pankrashkin,
+\emph{Eigenvalue inequalities and absence of threshold resonances for waveguide junctions},
+J.\ Math.\ Anal.\ Appl.\ \textbf{449} (2017), 907--925,
+\href{https://doi.org/10.1016/j.jmaa.2016.12.039}{doi:10.1016/j.jmaa.2016.12.039},
+arXiv:1606.09620.
+
+\bibitem{PayneWeinberger1960}
+L.~E. Payne and H.~F. Weinberger,
+\emph{An optimal Poincar\'e inequality for convex domains},
+Arch.\ Rational Mech.\ Anal.\ \textbf{5} (1960), 286--292,
+\href{https://doi.org/10.1007/BF00252910}{doi:10.1007/BF00252910}.
+
+\bibitem{Schult1989}
+R.~L. Schult, D.~G. Ravenhall, and H.~W. Wyld,
+\emph{Quantum bound states in a classically unbound system of crossed wires},
+Phys.\ Rev.\ B \textbf{39}(8) (1989), 5476--5479,
+\href{https://doi.org/10.1103/PhysRevB.39.5476}{doi:10.1103/PhysRevB.39.5476}.
+
+\bibitem{Vejchodsky2018}
+T.~Vejchodsk\'y,
+\emph{Flux reconstructions in the Lehmann--Goerisch method for lower bounds on eigenvalues},
+J.\ Comput.\ Appl.\ Math.\ \textbf{340} (2018), 676--690,
+\href{https://doi.org/10.1016/j.cam.2018.02.034}{doi:10.1016/j.cam.2018.02.034}.
+
+\end{thebibliography}
+
+\end{document}

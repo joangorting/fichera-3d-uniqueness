@@ -1,0 +1,41 @@
+# Canonical outward-rounded certification claims for 3D Fichera layer & cross uniqueness
+# Columns: key  kind  val1  val2
+# For kind=interval: claimed [lo, hi] must outward-enclose certified [cert_lo, cert_hi]
+# For kind=inertia:  val1 = exact n_neg, val2 = exact n_ambig (must be 0)
+2d_sym_L2_n16_s10	inertia	1	0
+2d_odd_L2_n16_s10	inertia	0	0
+lbend_2d_lambda_star	interval	9.17003220	9.17005250
+thma_triv_R2_d05_n12_s103	inertia	1	0
+thma_odd_R2_d05_n12_s103	inertia	0	0
+nc_triv_R2_d05_n12_s90	inertia	0	0
+nc_triv_R2_d05_n12_s115	inertia	2	0
+nc_odd_R2_d05_n12_s104	inertia	1	0
+thma_triv_R25_d05_n12_s41_40	inertia	1	0
+thma_odd_R25_d05_n12_s41_40	inertia	0	0
+nc_triv_R25_d05_n12_s90	inertia	0	0
+nc_triv_R25_d05_n12_s116	inertia	2	0
+nc_odd_R25_d05_n12_s104	inertia	1	0
+thmb_3d_lambda_1	interval	8.91129100	8.91393762
+cross_2d_nn_L2_n16_s10	inertia	1	0
+cross_2d_dn_L2_n16_s10	inertia	0	0
+cross_2d_lambda_star	interval	6.51005150	6.51005500
+cross_thma_nnn_triv_R2_d05_n10_s103	inertia	1	0
+cross_thma_nnn_odd_R2_d05_n10_s103	inertia	0	0
+cross_thma_dnn_R2_d05_n10_s103	inertia	0	0
+cross_thma_ddn_R2_d05_n10_s103	inertia	0	0
+cross_thma_ddd_R2_d05_n10_s103	inertia	0	0
+cross_nc_nnn_triv_R2_d05_n10_s70	inertia	0	0
+cross_nc_nnn_triv_R2_d05_n10_s138	inertia	2	0
+cross_nc_nnn_odd_R2_d05_n10_s120	inertia	1	0
+cross_nc_dnn_R2_d05_n10_s115	inertia	1	0
+cross_thma_nnn_triv_R25_d05_n10_s41_40	inertia	1	0
+cross_thma_nnn_odd_R25_d05_n10_s41_40	inertia	0	0
+cross_thma_dnn_R25_d05_n10_s41_40	inertia	0	0
+cross_thma_ddn_R25_d05_n10_s41_40	inertia	0	0
+cross_thma_ddd_R25_d05_n10_s41_40	inertia	0	0
+cross_nc_nnn_triv_R25_d05_n10_s70	inertia	0	0
+cross_nc_nnn_triv_R25_d05_n10_s120	inertia	2	0
+cross_nc_nnn_odd_R25_d05_n10_s110	inertia	1	0
+cross_nc_dnn_R25_d05_n10_s110	inertia	1	0
+cross_3d_lambda_1	interval	5.09542660	5.09585860
+binding_gap_ratio	interval	5.4652	5.5239

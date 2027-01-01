@@ -1,0 +1,6 @@
+name = "fichera"
+defaultTargets = ["Fichera"]
+
+[[lean_lib]]
+name = "Fichera"
+moreLeanArgs = ["-DwarningAsError=true", "-DautoImplicit=false"]

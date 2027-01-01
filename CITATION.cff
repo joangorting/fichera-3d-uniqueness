@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this verification archive, Lean 4 formalization, or manuscript, please cite it as below."
+title: "Bound-State Uniqueness, Critical Inverse-Square Stability, and Certified Spectral Enclosures for the Three-Dimensional Dirichlet Fichera Layer and Cross"
+version: "1.0.0"
+date-released: "2027-01-01"
+license: "MIT"
+type: software
+authors:
+  - family-names: "Houlberg"
+    given-names: "Anders"
+    affiliation: "Ainders Math Lab, Copenhagen"
+    orcid: "https://orcid.org/0009-0001-5943-3957"
+keywords:
+  - "Dirichlet Laplacian"
+  - "Fichera layer"
+  - "Fichera cross"
+  - "discrete spectrum"
+  - "bound-state uniqueness"
+  - "inverse-square potential"
+  - "computer-assisted proof"
+  - "Crouzeix-Raviart finite elements"
+  - "Goerisch-Temple bounds"
+  - "Lean 4"
+abstract: >-
+  Unified analytic and computer-assisted proof settling both three-dimensional cases
+  of Bakharev-Nazarov (2021, Remark 1) for the Dirichlet Fichera layer Lambda and
+  Fichera cross Gamma_3, establishing critical inverse-square stability up to
+  1/[4(8+r)^2], absence of threshold states, supercritical accumulation, bounded
+  truncation cluster asymptotics, localized core stability, and dual-verified
+  Goerisch-Temple spectral enclosures certifying lambda_1(Lambda) in
+  [8.91129100, 8.91393762], lambda_1(Gamma_3) in [5.09542660, 5.09585860], and
+  5.4652 < Delta_cross / Delta_layer < 5.5239, backed by a pure import Init Lean
+  4.36.0 3-kernel proof bridge.
